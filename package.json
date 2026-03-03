@@ -33,6 +33,7 @@
     "axios-tauri-api-adapter": "^2.0.6",
     "element-plus": "^2.13",
     "mitt": "^3.0.1",
+    "monaco-editor": "^0.55.1",
     "pinia": "^3.0.4",
     "pinia-plugin-persistedstate": "^4.7.1",
     "tauri-plugin-android-battery-optimization-api": "^0.1.0",

@@ -110,6 +110,10 @@ export default {
       this.$bus.on("ssh_close_" + this.sessionId, () => {
         this.disconnect();
       });
+      // 监听主题变化
+      this.$bus.on('change-theme', () => {
+        this.updateTerminalTheme();
+      });
     }).catch(err => {
       this.disconnect();
       this.$notify({
@@ -134,6 +138,8 @@ export default {
       const connectConfig = Object.assign({}, this.session.config)
       connectConfig.configId = this.session.configId
       connectConfig.sessionId = this.session.sessionId
+      // 添加终端类型设置，确保支持颜色
+      connectConfig.terminalType = 'xterm-256color'
       let fontSize = isMobile() ? 12 : 14
       // 获取终端主题
       const configStore = appConfigStore();
@@ -144,14 +150,27 @@ export default {
         cursorBlink: true,
         fontSize: fontSize,
         disableStdin: false,
-        fontFamily: 'monospace',
+        fontFamily: 'Consolas, Monaco, "Courier New", monospace',
         overviewRuler: {
           width: 5,
         },
         cursorStyle: 'bar',
         cursorInactiveStyle: 'bar',
         theme: terminalTheme,
-        linkHandler: {} // 暂不支持
+        linkHandler: {}, // 暂不支持
+        // 启用颜色支持
+        allowTransparency: false,
+        convertEol: true,
+        // 优化渲染性能
+        rendererType: 'canvas',
+        // 启用ANSI颜色
+        minimumContrastRatio: 1,
+        // 启用完整的颜色支持
+        colorSupport: true,
+        // 启用高对比度颜色
+        highContrast: false,
+        // 启用UTF-8编码
+        encoding: 'utf8'
       });
       this.fitAddon = new FitAddon()
       this.term.loadAddon(this.fitAddon)
@@ -556,6 +575,15 @@ export default {
           }
         }
       }
+    },
+    /**
+     * 更新终端主题
+     */
+    updateTerminalTheme() {
+      if (!this.term) return;
+      const configStore = appConfigStore();
+      const terminalTheme = XtermTheme.getTheme(configStore.terminalTheme) || XtermTheme.getTheme('OneDark');
+      this.term.setOption('theme', terminalTheme);
     },
   }
 }

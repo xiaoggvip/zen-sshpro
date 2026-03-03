@@ -2,7 +2,15 @@
   <div class="file-manager">
     <!-- 顶部栏 -->
     <div class="toolbar">
-      <div class="path">📂 {{ currentDir }}</div>
+      <div class="path">
+        📂 
+        <input 
+          v-model="currentDir" 
+          @keyup.enter="navigateToPath" 
+          class="path-input"
+          placeholder="输入路径并按回车"
+        />
+      </div>
       <div class="actions">
         <button @click="bakHostTab">🏡 Host</button>
         <button @click="goUp">🔼 Back</button>
@@ -11,8 +19,18 @@
       </div>
     </div>
 
+    <!-- 文件编辑器 -->
+    <div v-if="editingFile" class="file-editor-container">
+      <file-editor 
+        :file-info="editingFile" 
+        :session-id="sessionId" 
+        :active="true"
+        @close="handleCloseEditor"
+      />
+    </div>
+
     <!-- 文件列表 -->
-    <el-scrollbar class="file-list">
+    <el-scrollbar v-else class="file-list">
       <ul>
         <li
             v-for="item in sortedFiles"
@@ -33,34 +51,19 @@
     <el-drawer :model-value="activeFile != null" direction="btt" :with-header="false" size="25%" body-class="pop-drawer" @close="activeFile = null">
       <template #default>
         <div class="btn-list">
-<!--          <el-alert title="预览" type="primary" show-icon :closable="false" @click="handlePreview">
-            <template #icon><View /></template>
-          </el-alert>-->
+          <el-alert v-if="isTextFile(activeFile?.filename)" title="编辑" type="primary" show-icon :closable="false" @click="handleEdit">
+            <template #icon><Edit /></template>
+          </el-alert>
           <el-alert title="下载" type="primary" show-icon :closable="false" @click="handleDownload">
             <template #icon><Download /></template>
           </el-alert>
-          <el-alert title="删除" type="warning" show-icon :closable="false" @click="handleDelete"/>
+
+          <el-alert title="删除" type="danger" show-icon :closable="false" @click="handleDelete">
+            <template #icon><Delete /></template>
+          </el-alert>
         </div>
       </template>
     </el-drawer>
-
-
-    <el-dialog
-        v-model="downloadShow"
-        width="300"
-        :show-close="false"
-        :close-on-press-escape="false"
-        :close-on-click-modal="false">
-      <el-progress :text-inside="true" :stroke-width="26" :percentage="downloadProgress" />
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="handleDownloadCancel">{{ $t('common.cancel') }}</el-button>
-          <el-button :loading="downloadProgress < 100" type="primary" @click="downloadShow = false">
-            完成
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
   </div>
 </template>
 
@@ -70,8 +73,17 @@ import {writeFile, exists, create, readFile} from '@tauri-apps/plugin-fs';
 import {Channel, invoke} from '@tauri-apps/api/core'
 import {useTabsStore} from "@/store.js";
 import {genId, sep} from "@/commons.js";
+import FileEditor from '@/subs/FileEditor.vue';
+import {Edit, Download, Delete, View} from '@element-plus/icons-vue';
 
 export default {
+  components: {
+    FileEditor,
+    Edit,
+    Download,
+    Delete,
+    View
+  },
   props: {
     session: {
       type: Object,
@@ -105,6 +117,7 @@ export default {
       currentDir: '.',
       files: [],
       activeFile: null,
+      editingFile: null,
       downloadShow: false, downloadProgress: 0,
     }
   },
@@ -173,12 +186,12 @@ export default {
             item.filename
         await this.loadDir()
       } else {
-        this.activeFile = this.currentDir + '/' + item.filename
+        this.activeFile = item
       }
     },
     async handleDownload() {
-      const serverFilePath = this.activeFile
-      const fileName = this.activeFile.substring(this.activeFile.lastIndexOf('/') + 1)
+      const serverFilePath = this.currentDir + '/' + this.activeFile.filename
+      const fileName = this.activeFile.filename
       this.activeFile = null
       const savePath = await save({title: "Save " + fileName})
       // 清空文件
@@ -203,7 +216,6 @@ export default {
         taskId: this.downloadTaskId,
         sessionId: this.sessionId,
         filePath: serverFilePath,
-        savePath: savePath,
         onDownEvent: onDownEvent,
       }).catch().finally(() => {
         this.downloadShow = false;
@@ -223,7 +235,7 @@ export default {
         const loading = this.$loading({})
         invoke('ssh_sftp_remove_file', {
           sessionId: this.sessionId,
-          file: this.activeFile,
+          file: this.currentDir + '/' + this.activeFile.filename,
         }).then(_ => {
           this.activeFile = null
           this.loadDir().catch()
@@ -288,6 +300,59 @@ export default {
     bakHostTab() {
       this.$bus.emit('show-host-list')
     },
+    async navigateToPath() {
+      try {
+        // 尝试加载指定路径
+        await this.loadDir();
+      } catch (error) {
+        this.notify.error('路径不存在或无法访问');
+        // 恢复到之前的路径
+        this.currentDir = await invoke('ssh_sftp_canonicalize', { 
+          sessionId: this.sessionId, 
+          filePath: '.' 
+        });
+        await this.loadDir();
+      }
+    },
+    /**
+     * 判断是否为文本文件
+     */
+    isTextFile(filename) {
+      if (!filename) return false;
+      const textExts = [
+        'txt', 'md', 'json', 'xml', 'html', 'css', 'js', 'ts', 'vue', 
+        'py', 'java', 'cpp', 'c', 'h', 'rs', 'go', 'php', 'rb', 'sh',
+        'yml', 'yaml', 'ini', 'conf', 'log', 'sql', 'csv'
+      ];
+      const ext = filename.split('.').pop()?.toLowerCase();
+      return textExts.includes(ext);
+    },
+    /**
+     * 编辑文件
+     */
+    handleEdit() {
+      if (!this.activeFile) return;
+      
+      const filePath = this.currentDir + '/' + this.activeFile.filename;
+      this.editingFile = {
+        name: this.activeFile.filename,
+        path: filePath,
+        size: this.activeFile.size
+      };
+      this.activeFile = null;
+    },
+    handleCloseEditor() {
+      console.log('关闭编辑器');
+      try {
+        // 直接重置 editingFile 状态
+        this.editingFile = null;
+        console.log('编辑器已关闭');
+      } catch (error) {
+        console.error('关闭编辑器时发生错误:', error);
+        // 即使出错也要强制重置状态
+        this.editingFile = null;
+      }
+    },
     disconnect() {
       if (this.closed) return;
       this.closed = true;
@@ -316,16 +381,44 @@ export default {
 
 /* 顶部 */
 .toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
   .path {
     flex: 1;
-    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    .path-input {
+      flex: 1;
+      padding: 6px 10px;
+      border: 1px solid var(--border-color, #e0e0e0);
+      border-radius: 4px;
+      background-color: var(--bg-color-body, #ffffff);
+      color: var(--text-color-body, #333333);
+      font-size: 14px;
+      &:focus {
+        outline: none;
+        border-color: var(--el-color-primary);
+        box-shadow: 0 0 0 2px rgba(45, 140, 240, 0.2);
+      }
+    }
   }
   .actions {
     flex: 1;
-    margin-bottom: 10px;
     text-align: center;
     button {
       margin-right: 6px;
+      padding: 6px 12px;
+      border: 1px solid var(--border-color, #e0e0e0);
+      border-radius: 4px;
+      background-color: var(--bg-color-header, #f8f9fa);
+      color: var(--text-color-header, #333333);
+      cursor: pointer;
+      &:hover {
+        background-color: var(--el-color-primary-light-9);
+        border-color: var(--el-color-primary);
+      }
     }
   }
 }
@@ -349,6 +442,19 @@ export default {
   cursor: pointer;
   &:hover {
     background: #6a6a6a;
+  }
+}
+
+.file-editor-container {
+  height: calc(100vh - 200px);
+  overflow: hidden;
+}
+
+/* 深色主题适配 */
+[data-theme="dark"] .file-item {
+  border-bottom: 1px solid var(--border-color, #333333);
+  &:hover {
+    background: #333333;
   }
 }
 

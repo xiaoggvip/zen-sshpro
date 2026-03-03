@@ -208,6 +208,10 @@ export default {
     padding-right: 10px !important;
     color: var(--el-color-primary) !important;
   }
+  :deep(.el-tabs--card>.el-tabs__header .el-tabs__item.is-active) {
+    color: var(--el-color-primary) !important;
+	border-bottom-color: var(--border-color) !important;
+  }
   .tab-icon {
     width: 10px;
     height: 10px;

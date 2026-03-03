@@ -391,6 +391,37 @@ html, body {
   color: var(--el-menu-active-color) !important;
   background-color: rgba(255, 255, 255, 0.1) !important;
 }
+
+/* 应用主题色中较浅的颜色到分割条拖动器 */
+:root .el-splitter-bar__dragger:after,
+:root .el-splitter-bar__dragger:before {
+  background-color: var(--border-color) !important;
+}
+
+/* 应用主题色中较浅的颜色到卡片式标签导航 */
+:root .el-tabs--card>.el-tabs__header .el-tabs__nav {
+  border-color: var(--border-color) !important;
+}
+
+/* 应用主题色中较浅的颜色到卡片式标签头部边框 */
+:root .el-tabs--card>.el-tabs__header {
+  border-bottom-color: var(--border-color) !important;
+}
+
+/* 暗色主题下的样式 */
+[data-theme="dark"] .el-splitter-bar__dragger:after,
+[data-theme="dark"] .el-splitter-bar__dragger:before {
+  background-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .el-tabs--card>.el-tabs__header .el-tabs__nav {
+  border-color: var(--border-color) !important;
+}
+
+[data-theme="dark"] .el-tabs--card>.el-tabs__header {
+  border-bottom-color: var(--border-color) !important;
+}
+
 .btn {
   width: 100%;
   padding: 12px;
