@@ -46,7 +46,7 @@
     "bastionConfigId_placeholder": "请选择跳板会话（可选）",
     "timeout": "超时(秒)",
     "keepaliveInterval": "保活间隔",
-    "name_message": "名称长度限制在3-20字符",
+    "name_message": "请输入主机名称",
     "host_message": "请输入主机地址",
     "port_message": "请输入SSH端口",
     "username_message": "请输入授权账号名",
@@ -68,6 +68,10 @@
     "gistsFileId": "配置ID",
     "gistsFileId_placeholder": "配置ID",
     "gistsLastSync": "同步状态",
-    "gistsLastSyncNo": "从未同步"
+    "gistsLastSyncNo": "从未同步",
+    "theme": "主题",
+    "dark": "暗色",
+    "light": "亮色",
+    "terminalTheme": "终端主题"
   }
 }

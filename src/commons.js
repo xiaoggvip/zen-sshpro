@@ -34,6 +34,6 @@ export let sep = type() === "windows" ? "\\" : "/";
 
 // 系统常量
 export const CONSTANT = {
-    keyringService: "zenssh_sync_password@kischang.top",
+    keyringService: "zenssh_sync_password@bitefu.net",
     keyringUser: "user_sync_key"
 }

@@ -15,7 +15,7 @@ export default {
   components: {SettingForm},
   methods: {
     showAbout(){
-      openUrl("https://blog.kischang.top").then()
+      openUrl("https://gitee.com/web/zen-sshpro").then()
     },
   }
 }

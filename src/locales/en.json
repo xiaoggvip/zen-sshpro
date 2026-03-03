@@ -46,7 +46,7 @@
     "bastionConfigId_placeholder": "Please select a bastion session (optional)",
     "timeout": "Timeout (seconds)",
     "keepaliveInterval": "Keepalive Interval",
-    "name_message": "Name length must be between 3 and 20 characters",
+    "name_message": "Please enter the host name",
     "host_message": "Please enter the host address",
     "port_message": "Please enter the SSH port",
     "username_message": "Please enter the authorized username",
@@ -68,6 +68,10 @@
     "gistsFileId": "Config ID",
     "gistsFileId_placeholder": "Configuration ID",
     "gistsLastSync": "Status",
-    "gistsLastSyncNo": "Never synced"
+    "gistsLastSyncNo": "Never synced",
+    "theme": "Theme",
+    "dark": "Dark",
+    "light": "Light",
+    "terminalTheme": "Terminal Theme"
   }
 }

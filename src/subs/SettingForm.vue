@@ -58,6 +58,22 @@
         <el-option label="English" value="en"></el-option>
       </el-select>
     </el-form-item>
+    <el-form-item :label="$t('setting.theme')">
+      <el-radio-group v-model="settingForm.theme">
+        <el-radio :value="'dark'">{{ $t('setting.dark') }}</el-radio>
+        <el-radio :value="'light'">{{ $t('setting.light') }}</el-radio>
+      </el-radio-group>
+    </el-form-item>
+    <el-form-item :label="$t('setting.terminalTheme')">
+      <el-select v-model="settingForm.terminalTheme">
+        <el-option label="SolarizedDark" value="SolarizedDark"></el-option>
+        <el-option label="OneDark" value="OneDark"></el-option>
+        <el-option label="Nord" value="Nord"></el-option>
+        <el-option label="Gruvbox" value="Gruvbox"></el-option>
+        <el-option label="SolarizedLight" value="SolarizedLight"></el-option>
+        <el-option label="OneLight" value="OneLight"></el-option>
+      </el-select>
+    </el-form-item>
 
     <div style="display: inline-block;min-width: 10rem;text-align: center;">
       <div class="btn" @click="handleSave">{{ $t('common.submit') }}</div>
@@ -96,6 +112,11 @@ export default {
         if (valid) {
           this.save(() => {
             this.$bus.emit("change-i18n")
+            this.$bus.emit("change-theme")
+            // 强制重新加载主题
+            setTimeout(() => {
+              window.location.reload()
+            }, 500)
             this.notify({message: this.$t('common.success'), type: "success"})
           })
         }
@@ -151,6 +172,8 @@ export default {
 <style scoped lang="scss">
 h3 {
   text-align: left;
+  color: var(--text-color-body, #333333);
+  font-weight: 600;
 }
 .setting-form{
   :deep(.el-form-item) {
@@ -158,6 +181,13 @@ h3 {
   }
   :deep(.el-form-item__error) {
     font-size: 10px;
+  }
+  :deep(.el-form-item__label) {
+    color: var(--text-color-body, #333333) !important;
+    font-weight: 500;
+  }
+  :deep(.el-radio__label) {
+    color: var(--text-color-body, #333333) !important;
   }
 }
 </style>

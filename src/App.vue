@@ -110,6 +110,12 @@ export default {
       this.loadI18n()
     })
 
+    // 主题初始化
+    this.loadTheme()
+    this.$bus.on('change-theme', () => {
+      this.loadTheme()
+    })
+
     // 检查设备类型
     if (isMobile()) {
       this.isMobile = true
@@ -139,6 +145,14 @@ export default {
     loadI18n() {
       this.$i18n.locale = appConfigStore().locale
       this.locale = this.$i18n.locale === "zhCn" ? zhCn : en
+    },
+    loadTheme() {
+      const theme = appConfigStore().theme
+      document.documentElement.setAttribute('data-theme', theme)
+      // 应用Element Plus的主题
+      if (theme === 'dark') {
+        import('element-plus/theme-chalk/dark/css-vars.css')
+      }
     },
     async initAppData() {
       // 加载云端同步数据
@@ -216,7 +230,7 @@ export default {
       exit(0).then()
     },
     showAbout(){
-      openUrl("https://blog.kischang.top").then()
+      openUrl("https://gitee.com/web/zen-sshpro").then()
     },
   }
 }
@@ -274,13 +288,18 @@ export default {
     height: 30px;
     padding: 0;
     text-align: right;
-    background: #525252;
+    background: var(--bg-color-header, #525252);
+    color: var(--text-color-header, #ffffff);
   }
   .aside-hidden {
     width: 0 !important;
   }
   :deep(.el-splitter) {
     height: calc(100vh - 30px);
+  }
+  :deep(.el-splitter-panel) {
+    background: var(--bg-color-body, #ffffff);
+    color: var(--text-color-body, #333333);
   }
 }
 </style>
@@ -297,11 +316,31 @@ export default {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
+  
+  /* 亮色主题变量 */
+  --bg-color-header: #f8f9fa;
+  --text-color-header: #333;
+  --bg-color-body: #ffffff;
+  --text-color-body: #333333;
+  --text-color-sub: #666666;
+  --border-color: #e0e0e0;
+}
+
+/* 暗色主题变量 */
+[data-theme="dark"] {
+  --bg-color-header: #525252;
+  --text-color-header: #e0e0e0;
+  --bg-color-body: #1e1e1e;
+  --text-color-body: #e0e0e0;
+  --text-color-sub: #94a3b8;
+  --border-color: #333333;
 }
 
 html, body {
   padding: 0;
   margin: 0;
+  background-color: var(--bg-color-body);
+  color: var(--text-color-body);
 }
 
 .terminal .xterm-helpers {
@@ -324,16 +363,33 @@ html, body {
 .el-menu--horizontal {
   --el-menu-horizontal-height: 100%;
   user-select: none;
+  background-color: var(--bg-color-header, #525252) !important;
+  border-bottom: none !important;
   .el-menu-item {
     padding: 0 10px;
-    color: var(--el-menu-text-color) !important;
-    &:hover {
+    color: var(--text-color-header) !important;
+    &:hover,
+    &:focus,
+    &.is-active {
       color: var(--el-menu-active-color) !important;
+      background-color: rgba(255, 255, 255, 0.1) !important;
     }
   }
   .el-divider--horizontal {
     margin: 5px 0 !important;
   }
+}
+
+/* 确保覆盖 Element Plus 的默认样式 */
+.el-menu--horizontal .el-menu-item:not(.is-disabled):focus,
+.el-menu--horizontal .el-menu-item:not(.is-disabled):hover {
+  color: var(--el-menu-active-color) !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.el-menu--horizontal .el-menu-item.is-active {
+  color: var(--el-menu-active-color) !important;
+  background-color: rgba(255, 255, 255, 0.1) !important;
 }
 .btn {
   width: 100%;

@@ -184,7 +184,33 @@ export default {
   }
 }
 .menu {
-  background: #333;
+  background: var(--bg-color-header, #333);
   height: 100%;
+  color: var(--text-color-body, #ffffff);
+}
+
+.config-item {
+  border-bottom: 1px solid var(--border-color, #DDD);
+}
+
+/* 弹窗样式 */
+:deep(.el-dialog) {
+  background-color: var(--bg-color-body, #ffffff) !important;
+  color: var(--text-color-body, #333333) !important;
+  .el-dialog__header {
+    background-color: var(--bg-color-header, #f8f9fa) !important;
+    border-bottom: 1px solid var(--border-color, #e0e0e0) !important;
+  }
+  .el-dialog__title {
+    color: var(--text-color-header, #333) !important;
+  }
+  .el-dialog__body {
+    background-color: var(--bg-color-body, #ffffff) !important;
+    color: var(--text-color-body, #333333) !important;
+  }
+  .el-dialog__footer {
+    background-color: var(--bg-color-header, #f8f9fa) !important;
+    border-top: 1px solid var(--border-color, #e0e0e0) !important;
+  }
 }
 </style>

@@ -86,7 +86,7 @@ export const DEFAULT_CONFIG = {
   name: '',
   host: '',
   port: 22,
-  username: '',
+  username: 'root',
   authType: 'password',
   password: '',
   passwordNew: '',
@@ -107,7 +107,7 @@ export default {
       configRules: {
         name: [
           { required: true, trigger: 'blur' },
-          { min: 3, max: 20, message: this.$t('connect.name_message'), trigger: 'blur' },
+          { min: 1, max: 200, message: this.$t('connect.name_message'), trigger: 'blur' },
         ],
         host: [ { required: true, message: this.$t('connect.host_message'),trigger: 'blur' } ],
         port: [ { required: true, message: this.$t('connect.port_message'),trigger: 'blur' } ],
@@ -165,6 +165,10 @@ export default {
 <style scoped lang="scss">
 .conn-form {
   display: inline-block;
+  background-color: var(--bg-color-body, #ffffff) !important;
+  color: var(--text-color-body, #333333) !important;
+  padding: 20px;
+  border-radius: 8px;
   :deep(.el-collapse-item__header) {
     padding-left: 10px;
     font-size: 14px;
@@ -175,5 +179,13 @@ export default {
   :deep(.el-form-item__error) {
     font-size: 10px;
   }
+  :deep(.el-form-item__label) {
+    color: var(--text-color-body, #333333) !important;
+    font-weight: 500;
+  }
+  :deep(.el-radio__label) {
+    color: var(--text-color-body, #333333) !important;
+  }
+  
 }
 </style>

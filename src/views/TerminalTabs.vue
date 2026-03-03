@@ -198,16 +198,20 @@ export default {
 }
 .terminal-tabs {
   height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 30px);
-  background: #222;
+  background: var(--bg-color-body, #222);
+  color: var(--text-color-body, #ffffff);
+  :deep(.el-tabs__item) {
+    color: var(--text-color-body, #ffffff) !important;
+  }
   :deep(.el-tabs__item.is-active) {
     padding-left: 10px !important;
     padding-right: 10px !important;
+    color: var(--el-color-primary) !important;
   }
   .tab-icon {
     width: 10px;
     height: 10px;
     padding: 2px;
-    border: 1px solid var(--el-color-primary);
     margin-left: 10px;
     border-radius: 50%;
     &:hover {

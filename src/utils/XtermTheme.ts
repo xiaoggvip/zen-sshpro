@@ -85,12 +85,59 @@ const Gruvbox: ITheme = {
     brightWhite: '#ebdbb2',
 };
 
+// 亮色主题
+const SolarizedLight: ITheme = {
+    background: '#fdf6e3',
+    foreground: '#657b83',
+    cursor: '#657b83',
+    black: '#073642',
+    red: '#dc322f',
+    green: '#859900',
+    yellow: '#b58900',
+    blue: '#268bd2',
+    magenta: '#6c71c4',
+    cyan: '#2aa198',
+    white: '#eee8d5',
+    brightBlack: '#002b36',
+    brightRed: '#cb4b16',
+    brightGreen: '#586e75',
+    brightYellow: '#657b83',
+    brightBlue: '#839496',
+    brightMagenta: '#6c71c4',
+    brightCyan: '#93a1a1',
+    brightWhite: '#fdf6e3'
+};
+
+const OneLight: ITheme = {
+    background: '#ffffff',
+    foreground: '#333333',
+    cursor: '#333333',
+    black: '#000000',
+    red: '#e56161',
+    green: '#009800',
+    yellow: '#d3b673',
+    blue: '#268bd2',
+    magenta: '#a36ac7',
+    cyan: '#0098c6',
+    white: '#e5e5e5',
+    brightBlack: '#666666',
+    brightRed: '#e56161',
+    brightGreen: '#009800',
+    brightYellow: '#d3b673',
+    brightBlue: '#268bd2',
+    brightMagenta: '#a36ac7',
+    brightCyan: '#0098c6',
+    brightWhite: '#ffffff'
+};
+
 export default {
     _ths: {
         'SolarizedDark': SolarizedDark,
         'OneDark': OneDark,
         'Nord': Nord,
-        'Gruvbox': Gruvbox
+        'Gruvbox': Gruvbox,
+        'SolarizedLight': SolarizedLight,
+        'OneLight': OneLight
     },
     getTheme(name) {
         return this._ths[name]
@@ -99,6 +146,8 @@ export default {
         SolarizedDark: 'SolarizedDark',
         OneDark: 'OneDark',
         Nord: 'Nord',
-        Gruvbox: 'Gruvbox'
+        Gruvbox: 'Gruvbox',
+        SolarizedLight: 'SolarizedLight',
+        OneLight: 'OneLight'
     }
 }

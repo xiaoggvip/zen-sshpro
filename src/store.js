@@ -76,6 +76,10 @@ export const appConfigStore = defineStore('AppConf', {
 
         // 虚拟键盘配置
         virtualKeyboardVibrate: 0,
+        
+        // 主题设置
+        theme: 'dark', // dark or light
+        terminalTheme: 'OneDark',
     }),
     actions: {
         saveSetting(setting) {
@@ -85,6 +89,8 @@ export const appConfigStore = defineStore('AppConf', {
             this.gistsLastSync = setting.gistsLastSync
             this.virtualKeyboardVibrate = setting.virtualKeyboardVibrate
             this.locale = setting.locale
+            this.theme = setting.theme
+            this.terminalTheme = setting.terminalTheme
         },
         async syncToCloud() {
             //0. 处理需要同步的数据

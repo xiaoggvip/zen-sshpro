@@ -139,19 +139,14 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-$bg: #0f172a;
-$card: #1e293b;
-$text-main: #ffffff;
-$text-sub: #94a3b8;
-
 .hosts-page {
   position: fixed;
   top: env(safe-area-inset-top);
   bottom: env(safe-area-inset-bottom);
   left: 0;
   right: 0;
-  background: $bg;
-  color: $text-main;
+  background: var(--bg-color-body, #0f172a);
+  color: var(--text-color-body, #ffffff);
 }
 
 /* Header */
@@ -161,6 +156,7 @@ $text-sub: #94a3b8;
   align-items: center;
   padding: 0 16px;
   font-size: 16px;
+  background: var(--bg-color-header, #0f172a);
 
   .left,
   .right {
@@ -192,7 +188,7 @@ $text-sub: #94a3b8;
   .desc {
     margin-top: 8px;
     font-size: 14px;
-    color: $text-sub;
+    color: var(--text-color-sub, #94a3b8);
     line-height: 1.5;
   }
 
@@ -206,8 +202,8 @@ $text-sub: #94a3b8;
 
   height: 60px;
   display: flex;
-  background: #020617;
-  border-top: 1px solid #1e293b;
+  background: var(--bg-color-header, #020617);
+  border-top: 1px solid var(--border-color, #1e293b);
 
   .tab {
     flex: 1;
@@ -215,11 +211,11 @@ $text-sub: #94a3b8;
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    color: $text-sub;
+    color: var(--text-color-sub, #94a3b8);
 
     &.active {
-      color: $text-main;
-      background: #252d3a;
+      color: var(--text-color-body, #ffffff);
+      background: var(--border-color, #252d3a);
     }
 
     span {

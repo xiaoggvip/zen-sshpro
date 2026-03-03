@@ -57,8 +57,9 @@ import {FitAddon} from "@xterm/addon-fit";
 import {ProgressAddon} from "@xterm/addon-progress";
 import {SearchAddon} from '@xterm/addon-search';
 import Keyboard from "@/mobile/keyboard.vue";
-import {useTabsStore} from "@/store.js";
+import {useTabsStore, appConfigStore} from "@/store.js";
 import {isMobile} from "@/commons.js";
+import XtermTheme from "@/utils/XtermTheme.ts";
 const SCROLL_THRESHOLD = 6;  // 最小触发距离
 const SCROLL_SPEED = 12;     // 滚动速度（越小越快）
 
@@ -134,17 +135,22 @@ export default {
       connectConfig.configId = this.session.configId
       connectConfig.sessionId = this.session.sessionId
       let fontSize = isMobile() ? 12 : 14
+      // 获取终端主题
+      const configStore = appConfigStore();
+      const terminalTheme = XtermTheme.getTheme(configStore.terminalTheme) || XtermTheme.getTheme('OneDark');
+      
       // 初始化 Terminal
       this.term = new Terminal({
         cursorBlink: true,
         fontSize: fontSize,
-        disableStdin: true,
+        disableStdin: false,
         fontFamily: 'monospace',
         overviewRuler: {
           width: 5,
         },
         cursorStyle: 'bar',
         cursorInactiveStyle: 'bar',
+        theme: terminalTheme,
         linkHandler: {} // 暂不支持
       });
       this.fitAddon = new FitAddon()
@@ -156,8 +162,8 @@ export default {
       const searchAddon = new SearchAddon();
       this.term.loadAddon(searchAddon);
       this.term.open(this.$refs.terminal);
-      // 禁用输入后，这样可以直接使用内建的软键盘输入
-      this.term.textarea.readOnly = true
+      // 启用输入，确保用户可以在终端中输入内容
+      this.term.textarea.readOnly = false
       // 将event与Terminal建立连接，监听 SSH 事件
       const onEvent = new Channel();
       onEvent.onmessage = ({ event, data }) => {
@@ -578,7 +584,7 @@ export default {
 
 .my-terminal {
   flex: 1;
-  background: #000000;
+  background: var(--bg-color-body, #000000);
   :deep(.xterm-decoration-overview-ruler) {
     display: none !important;
   }
