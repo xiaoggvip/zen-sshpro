@@ -1,0 +1,73 @@
+{
+  "common": {
+    "hello": "通过SSH建立链接，或通过Sftp直接访问目标机器的文件系统。",
+    "lang": "国际化",
+    "cancel": "取消",
+    "submit": "保存配置",
+    "create": "创建",
+    "update": "修改",
+    "delete": "删除",
+    "disable": "禁用",
+    "success": "操作成功",
+    "reset": "重置"
+  },
+  "main": {
+    "host": "主机",
+    "conn": "连接",
+    "setting": "配置",
+    "about": "关于",
+    "quickConnect": "立即连接",
+    "syncSuccess": "同步成功",
+    "confirmResetKeyring": "确定重置加密密钥？",
+    "confirmDelete": "确定删除此配置？"
+  },
+  "connect": {
+    "name": "名称",
+    "name_placeholder": "请输入连接名称",
+    "host": "主机",
+    "host_placeholder": "主机地址",
+    "port": "端口",
+    "port_placeholder": "SSH端口（默认22）",
+    "username": "用户名",
+    "username_placeholder": "用户名",
+    "authType": "认证方式",
+    "authType_pw": "密码",
+    "authType_key": "私钥",
+    "passwordNew_placeholder": "修改密码",
+    "password": "密码",
+    "password_placeholder": "密码",
+    "privateKeyPath": "私钥路径",
+    "privateKeyPath_placeholder": "私钥文件路径 (~/.ssh/id_rsa)",
+    "privateKeyData": "私钥内容",
+    "privateKeyData_placeholder": "直接粘贴私钥内容（推荐，优先级高于路径，且可同步）",
+    "keyPassword": "私钥密码",
+    "keyPassword_placeholder": "私钥密码（可选）",
+    "bastionConfigId": "跳板会话",
+    "bastionConfigId_placeholder": "请选择跳板会话（可选）",
+    "timeout": "超时(秒)",
+    "keepaliveInterval": "保活间隔",
+    "name_message": "名称长度限制在3-20字符",
+    "host_message": "请输入主机地址",
+    "port_message": "请输入SSH端口",
+    "username_message": "请输入授权账号名",
+    "password_message": "请输入密码",
+    "confirmDisconnect": "确定关闭会话？",
+    "successDisconnect": "已关闭"
+  },
+  "sftp": {
+    "main": "文件管理"
+  },
+  "setting": {
+    "sync_config": "配置云同步：",
+    "syncType": "同步方式",
+    "base_config": "基础配置：",
+    "keyring": "加密密钥",
+    "syncNow": "立即同步",
+    "gistsAccessToken": "授权码",
+    "gistsAccessToken_placeholder": "用户授权码",
+    "gistsFileId": "配置ID",
+    "gistsFileId_placeholder": "配置ID",
+    "gistsLastSync": "同步状态",
+    "gistsLastSyncNo": "从未同步"
+  }
+}
