@@ -94,6 +94,26 @@ pub struct PortForwardResult {
     pub local_host: String,
     /// 本地监听端口
     pub local_port: u16,
+    /// 远程目标地址
+    pub remote_host: String,
+    /// 远程目标端口
+    pub remote_port: u16,
+}
+
+/// 端口转发信息
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PortForwardInfo {
+    /// 转发通道 ID
+    pub channel_id: u32,
+    /// 本地监听地址
+    pub local_host: String,
+    /// 本地监听端口
+    pub local_port: u16,
+    /// 远程目标地址
+    pub remote_host: String,
+    /// 远程目标端口
+    pub remote_port: u16,
 }
 
 #[derive(Clone, serde::Serialize)]
@@ -341,7 +361,7 @@ pub async fn ssh_close_port_forward(session_id: &str, channel_id: u32) -> Result
 
 /// 列出所有活跃的端口转发
 #[tauri::command]
-pub async fn ssh_list_port_forwards(session_id: &str) -> Result<Vec<u32>, String> {
+pub async fn ssh_list_port_forwards(session_id: &str) -> Result<Vec<PortForwardInfo>, String> {
     let sess: Option<Arc<SshSession>> = {
         let map = SSH_MAP.lock().unwrap();
         map.get(session_id).cloned()
@@ -406,7 +426,7 @@ pub struct SshSession {
     handle: Arc<client::Handle<SshClient>>,
     write: Mutex<Option<russh::ChannelWriteHalf<Msg>>>,
     /// 活跃的端口转发通道
-    port_forwards: Arc<Mutex<HashMap<u32, russh::Channel<Msg>>>>,
+    port_forwards: Arc<Mutex<HashMap<u32, (russh::Channel<Msg>, PortForwardConfig)>>>,
 }
 
 impl SshSession {
@@ -851,17 +871,19 @@ impl SshSession {
 
         let channel_id: u32 = channel.id().into();
 
-        // 保存通道引用
+        // 保存通道引用和配置信息
         {
             let mut forwards = self.port_forwards.lock().unwrap();
             // TODO 保持通道 channel 的数据通讯
-            forwards.insert(channel_id, channel);
+            forwards.insert(channel_id, (channel, config.clone()));
         }
 
         Ok(PortForwardResult {
             channel_id,
             local_host: config.local_host,
             local_port: config.local_port,
+            remote_host: config.remote_host,
+            remote_port: config.remote_port,
         })
     }
 
@@ -869,7 +891,7 @@ impl SshSession {
     pub async fn close_port_forward(&self, channel_id: u32) -> Result<()> {
         let channel = {
             let mut forwards = self.port_forwards.lock().unwrap();
-            forwards.remove(&channel_id)
+            forwards.remove(&channel_id).map(|(channel, _)| channel)
         };
         if let Some(channel) = channel {
             channel.close().await?;
@@ -878,9 +900,15 @@ impl SshSession {
     }
 
     /// 获取所有活跃的端口转发
-    pub fn list_port_forwards(&self) -> Vec<u32> {
+    pub fn list_port_forwards(&self) -> Vec<PortForwardInfo> {
         let forwards = self.port_forwards.lock().unwrap();
-        forwards.keys().cloned().collect()
+        forwards.iter().map(|(&channel_id, (_, config))| PortForwardInfo {
+            channel_id,
+            local_host: config.local_host.clone(),
+            local_port: config.local_port,
+            remote_host: config.remote_host.clone(),
+            remote_port: config.remote_port,
+        }).collect()
     }
 
     pub async fn send(&self, cmd: &str) -> Result<()> {

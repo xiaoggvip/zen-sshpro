@@ -1,79 +1,118 @@
-ZenSSH
-=======================
+# ZenSSHPro
 
-<p align="center">
-  <img src="public/logo.png" alt="Logo" width="200px"/>
-</p>
+## Project Introduction
 
-<p align="center">
-<a href="README.md">中文</a> | 
-<a href="README_en.md">English</a>
-</p>
+ZenSSHPro is a powerful SSH terminal tool, modified from the [ZenSSH](https://github.com/kisChang/ZenSSH) project, providing rich remote connection and file management features.
 
-[![Build Status](https://github.com/kischang/ZenSSH/actions/workflows/win32.yaml/badge.svg)](https://github.com/kischang/ZenSSH/actions/workflows/win.yaml)
-[![Build Status](https://github.com/kischang/ZenSSH/actions/workflows/linux.yaml/badge.svg)](https://github.com/kischang/ZenSSH/actions/workflows/linux.yaml)
-[![Build Status](https://github.com/kischang/ZenSSH/actions/workflows/android.yaml/badge.svg)](https://github.com/kischang/ZenSSH/actions/workflows/android.yaml)
-[![Build Status](https://github.com/kischang/ZenSSH/actions/workflows/macos.yaml/badge.svg)](https://github.com/kischang/ZenSSH/actions/workflows/macos.yaml)
-[![License](https://img.shields.io/github/license/kischang/ZenSSH)](LICENSE)
+## Main Features
 
-ZenSSH is a cross-platform SSH client built with Tauri, supporting SSH connections and SFTP file transfers. It also supports jump servers, focusing on providing a **simple, stable, and user-friendly core experience**.
+- **SSH Terminal**: Provides complete terminal functionality with support for multiple terminal themes
+- **SFTP File Browser**: Intuitive file browsing and management interface
+- **File Editor**: Built-in code editor with syntax highlighting
+- **Port Forwarding**: Supports local and remote port forwarding
+- **Multi-language Support**: Built-in Chinese and English interfaces
+- **Theme Switching**: Supports dark and light themes
+- **Cloud Sync**: Supports Gitee, GitHub, and WebDAV for configuration synchronization
+- **End-to-End Encryption**: Protects your connection configuration security
+- **Cross-platform Support**: Supports Windows, macOS, Linux, and Android
 
-The goal of this project is to meet daily SSH usage needs **while keeping it lightweight and performant**, avoiding unnecessary complex features, making it ideal for developers and operations personnel.
+## Technology Stack
 
-⚠️ **Note:** This is an early development version. Only core functionalities have been verified and it has not been fully tested.
+- **Frontend**: Vue 3, Element Plus, xterm.js
+- **Backend**: Rust (Tauri)
+- **State Management**: Pinia
+- **Internationalization**: vue-i18n
 
-## Features
+## Development Environment Setup
 
-* [x] SSH / SFTP / Jump Server
-* [x] Gist Sync for configuration
-* [x] Auto-update (Only PC)
-* [ ] Text file preview and editing
-* [ ] Shell-specific keyboard with keyboard vibration
-* [ ] Auto Complete
+### Prerequisites
 
-## Screenshot (Android)
+- Node.js 16+
+- Rust 1.75+
+- Tauri CLI
 
-<table>
-<tr>
-<td><img src="screenshot/mobile_1.png"></td>
-<td><img src="screenshot/mobile_2.png"></td>
-<td><img src="screenshot/mobile_3.png"></td>
-</tr>
-</table>
-
-## Screenshot (PC)
-
-<table>
-
-<tr>
-<td><img src="screenshot/pc_1.png"></td>
-<td><img src="screenshot/pc_2.png"></td>
-<td><img src="screenshot/pc_3.png"></td>
-</tr>
-</table>
-
-## IDE Setup
-
-* [VS Code](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
-
-## Build step
+### Install Dependencies
 
 ```bash
-1. Run `yarn tauri android|ios init` to initialize the mobile app.
-2. Run `yarn icon` to initialize the icon.
-3. Then you can compile and build the project.
+npm install
 ```
+
+### Run in Development Mode
+
+#### Web Development Mode
+
+```bash
+npm run dev
+```
+
+#### Desktop App Development Mode
+
+```bash
+npm run tauri_dev
+```
+
+#### Mobile Development Mode
+
+```bash
+npm run and_dev
+```
+
+## Build Methods
+
+### Build Web Version
+
+```bash
+npm run build
+```
+
+### Build Desktop App
+
+```bash
+npm run tauri build
+```
+
+## Configuration Instructions
+
+### First Use
+
+When you first start the application, you need to set an end-to-end encryption key to protect your connection configurations. Please keep this key safe, as data cannot be recovered if lost.
+
+### Cloud Sync
+
+The application supports synchronizing configurations to Gitee, GitHub, or WebDAV. You can configure the corresponding sync service in the settings.
+
+## Project Structure
+
+```
+zen-sshpro/
+├── public/            # Static resources
+├── src/               # Frontend source code
+│   ├── locales/       # Internationalization files
+│   ├── mobile/        # Mobile components
+│   ├── services/      # Service layer
+│   ├── subs/          # Sub-components
+│   ├── utils/         # Utility functions
+│   ├── views/         # Page components
+│   ├── App.vue        # Main application component
+│   ├── IndexMobile.vue # Mobile entry
+│   ├── main.js        # Application entry
+│   └── store.js       # State management
+├── src-tauri/         # Tauri backend code
+├── package.json       # Project configuration
+└── vite.config.js     # Vite configuration
+```
+
+## Notes
+
+- Please ensure your network environment can normally access remote servers
+- Please set a strong password as the encryption key when first using
+- Cloud sync functionality requires access tokens for the corresponding platforms
 
 ## License
 
-[MIT License with Commons Clause](LICENSE-COMMONS-CLAUSE.txt)
+This project is modified based on the license of the original project. Please refer to the LICENSE.txt file for details.
 
-This project uses **MIT License + Commons Clause**.
+## Project Address
 
-* **Permitted:** Personal and non-commercial use, modification, and distribution
-* **Not permitted:** Any commercial use
-
-If you want to use this project for commercial purposes (including but not limited to commercial products, paid services, or any form of commercial use), please **contact the author for a commercial license**.
-
-📧 Contact: [734615869@qq.com](mailto:734615869@qq.com)
-
+- Gitee: https://gitee.com/web/zen-sshpro
+- Original Project: https://github.com/kisChang/ZenSSH
