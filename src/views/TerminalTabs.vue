@@ -174,9 +174,6 @@ export default {
     showQuickConn() {
       this.$bus.emit('show-quick-connect')
     },
-    showHostList() {
-      this.$bus.emit('show-host-list')
-    },
 
     handleContextmenu(event) {
       // 暂未启用

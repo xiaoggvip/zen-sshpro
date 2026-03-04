@@ -22,6 +22,8 @@ pub struct SftpFileEntry {
     pub filename: String,
     pub is_dir: bool,
     pub size: u64,
+    pub modified: String,
+    pub permissions: String,
 }
 
 #[tauri::command]
@@ -34,10 +36,25 @@ pub async fn ssh_sftp_listdir(session_id: &str, dir: &str) -> Result<Vec<SftpFil
 
     for file in entries {
         let filename = file.file_name().to_string();
+        let metadata = file.metadata();
+        let modified = match metadata.mtime {
+            Some(t) => {
+                let dt = chrono::NaiveDateTime::from_timestamp(t as i64, 0);
+                dt.format("%Y-%m-%d %H:%M:%S").to_string()
+            }
+            None => "-".to_string(),
+        };
+        let permissions = match metadata.permissions {
+            Some(mode) => format!("{:o}", mode % 1000),
+            None => "-".to_string(),
+        };
+        
         result.push(SftpFileEntry {
             filename,
             is_dir: file.file_type().is_dir(),
-            size: file.metadata().size.unwrap(),
+            size: metadata.size.unwrap(),
+            modified,
+            permissions,
         });
     }
 

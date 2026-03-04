@@ -7,6 +7,7 @@ name = "ZenSSH"
 version = "0.1.0"
 dependencies = [
  "anyhow",
+ "chrono",
  "data-encoding",
  "log",
  "once_cell",

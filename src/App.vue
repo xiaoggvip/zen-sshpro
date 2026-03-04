@@ -123,6 +123,9 @@ export default {
     } else {
       this.isPc = true;
       this.handleCheckUpdate();
+	  this.$bus.on('show-host-list', () => {
+		  this.toggleSessionManage();
+	  })
     }
     await this.$nextTick();
 

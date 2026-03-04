@@ -15,6 +15,7 @@
         <button @click="bakHostTab">🏡 Host</button>
         <button @click="goUp">🔼 Back</button>
         <button @click="mkdir">📁 mkdir</button>
+        <button @click="createFile">📄 create</button>
         <button @click="upload">📤 upload</button>
       </div>
     </div>
@@ -36,34 +37,47 @@
             v-for="item in sortedFiles"
             :key="item.filename"
             class="file-item"
-            @click="open(item)"
+            @click="open(item, $event)"
+            @contextmenu.prevent="showContextMenu($event, item)"
+            @touchstart="handleTouchStart($event, item)"
+            @touchend="handleTouchEnd"
         >
       <span class="icon">
         {{ item.is_dir ? '📁' : '📄' }}
       </span>
           <span class="name">{{ item.filename }}</span>
-
+          <span class="file-info">
+            <span class="size">{{ item.is_dir ? '-' : formatFileSize(item.size) }}</span>
+            <span class="modified">{{ item.modified }}</span>
+            <span class="permissions">{{ item.permissions }}</span>
+          </span>
           <span v-if="!item.is_dir" class="more">⋯</span>
         </li>
       </ul>
     </el-scrollbar>
 
-    <el-drawer :model-value="activeFile != null" direction="btt" :with-header="false" size="25%" body-class="pop-drawer" @close="activeFile = null">
-      <template #default>
-        <div class="btn-list">
-          <el-alert v-if="isTextFile(activeFile?.filename)" title="编辑" type="primary" show-icon :closable="false" @click="handleEdit">
-            <template #icon><Edit /></template>
-          </el-alert>
-          <el-alert title="下载" type="primary" show-icon :closable="false" @click="handleDownload">
-            <template #icon><Download /></template>
-          </el-alert>
 
-          <el-alert title="删除" type="danger" show-icon :closable="false" @click="handleDelete">
-            <template #icon><Delete /></template>
-          </el-alert>
-        </div>
-      </template>
-    </el-drawer>
+
+    <!-- 右键菜单 -->
+    <div
+      v-if="contextMenuVisible"
+      class="context-menu"
+      :style="{ top: contextMenuTop + 'px', left: contextMenuLeft + 'px' }"
+      @click.stop
+    >
+      <div v-if="!contextMenuFile.is_dir && isTextFile(contextMenuFile.filename)" class="menu-item" @click="handleEditFromContext">
+        编辑
+      </div>
+      <div class="menu-item" @click="handleDownloadFromContext">
+        下载
+      </div>
+      <div class="menu-item" @click="copyFullPath">
+        复制完整路径
+      </div>
+      <div class="menu-item" @click="handleDeleteFromContext">
+        删除
+      </div>
+    </div>
   </div>
 </template>
 
@@ -116,9 +130,15 @@ export default {
       tabStore: tabStore,
       currentDir: '.',
       files: [],
-      activeFile: null,
       editingFile: null,
       downloadShow: false, downloadProgress: 0,
+      // 右键菜单相关
+      contextMenuVisible: false,
+      contextMenuTop: 0,
+      contextMenuLeft: 0,
+      contextMenuFile: null,
+      // 长按相关
+      touchTimer: null,
     }
   },
   mounted() {
@@ -178,48 +198,56 @@ export default {
       })
     },
 
-    async open(item) {
+    async open(item, event) {
       if (item.is_dir) {
         this.currentDir =
             this.currentDir.replace(/\/$/, '') +
             '/' +
             item.filename
         await this.loadDir()
+      } else if (this.isTextFile(item.filename)) {
+        // 直接打开文本文件进行编辑
+        const filePath = this.currentDir + '/' + item.filename;
+        this.editingFile = {
+          name: item.filename,
+          path: filePath,
+          size: item.size
+        };
       } else {
-        this.activeFile = item
+        // 对于非文本文件，显示右键菜单
+        this.contextMenuFile = item;
+        
+        // 获取菜单元素的预估宽度和高度
+        const menuWidth = 150; // 预估菜单宽度
+        const menuHeight = 200; // 预估菜单高度
+        
+        // 计算菜单位置，确保不超出屏幕边缘
+        let top = event ? event.clientY : 100;
+        let left = event ? event.clientX : 100;
+        
+        // 检查右侧边界
+        if (left + menuWidth > window.innerWidth) {
+          left = window.innerWidth - menuWidth - 10;
+        }
+        
+        // 检查底部边界
+        if (top + menuHeight > window.innerHeight) {
+          top = window.innerHeight - menuHeight - 10;
+        }
+        
+        // 确保菜单在屏幕内
+        top = Math.max(10, top);
+        left = Math.max(10, left);
+        
+        this.contextMenuTop = top;
+        this.contextMenuLeft = left;
+        this.contextMenuVisible = true;
+        
+        // 点击其他地方关闭右键菜单
+        setTimeout(() => {
+          document.addEventListener('click', this.closeContextMenu);
+        }, 0);
       }
-    },
-    async handleDownload() {
-      const serverFilePath = this.currentDir + '/' + this.activeFile.filename
-      const fileName = this.activeFile.filename
-      this.activeFile = null
-      const savePath = await save({title: "Save " + fileName})
-      // 清空文件
-      await writeFile(savePath, new Uint8Array([]));
-      this.downloadProgress = 1
-      this.downloadShow = true
-      this.downloadTaskId = "task_" + genId()
-      const onDownEvent = new Channel();
-      onDownEvent.onmessage = async ({ event, data }) => {
-        if (event === 'chunk') {
-          // 逐步追加文件
-          await writeFile(savePath, Uint8Array.from(data.data), {
-            append: true,
-          });
-        }
-        if (event === 'process') this.downloadProgress = data.val;
-        if (event === 'cancelled') {
-          this.notify({message: "下载已取消", type: "success"})
-        }
-      };
-      invoke('ssh_sftp_read', {
-        taskId: this.downloadTaskId,
-        sessionId: this.sessionId,
-        filePath: serverFilePath,
-        onDownEvent: onDownEvent,
-      }).catch().finally(() => {
-        this.downloadShow = false;
-      })
     },
     handleDownloadCancel() {
       if (this.downloadTaskId) {
@@ -230,23 +258,6 @@ export default {
         })
       }
     },
-    async handleDelete() {
-      this.$confirm("确认删除该文件？", {showClose: false}).then(rv => {
-        const loading = this.$loading({})
-        invoke('ssh_sftp_remove_file', {
-          sessionId: this.sessionId,
-          file: this.currentDir + '/' + this.activeFile.filename,
-        }).then(_ => {
-          this.activeFile = null
-          this.loadDir().catch()
-        }).finally(() => {
-          loading.close()
-        })
-      }).catch(() => {
-        this.activeFile = null
-      })
-    },
-
     async mkdir() {
       const name = prompt('目录名')
       if (!name) return
@@ -256,7 +267,6 @@ export default {
       })
       await this.loadDir()
     },
-
     async upload() {
       const filePath = await open({title: "Choose File Upload", multiple: false, directory: false})
       const loading = this.$loading({text: "Uploading..."})
@@ -359,6 +369,224 @@ export default {
       this.tabStore.connectClose(this.sessionId);
       invoke("ssh_close", { sessionId: this.sessionId }).catch(() => {});
     },
+    
+    // 格式化文件大小
+    formatFileSize(bytes) {
+      if (!bytes || bytes === 0) return '-';
+      const sizes = ['B', 'KB', 'MB', 'GB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
+    },
+    
+    // 显示右键菜单
+    showContextMenu(event, file) {
+      this.contextMenuFile = file;
+      
+      // 获取菜单元素的预估宽度和高度
+      const menuWidth = 150; // 预估菜单宽度
+      const menuHeight = 200; // 预估菜单高度
+      
+      // 计算菜单位置，确保不超出屏幕边缘
+      let top = event.clientY;
+      let left = event.clientX;
+      
+      // 检查右侧边界
+      if (left + menuWidth > window.innerWidth) {
+        left = window.innerWidth - menuWidth - 10;
+      }
+      
+      // 检查底部边界
+      if (top + menuHeight > window.innerHeight) {
+        top = window.innerHeight - menuHeight - 10;
+      }
+      
+      // 确保菜单在屏幕内
+      top = Math.max(10, top);
+      left = Math.max(10, left);
+      
+      this.contextMenuTop = top;
+      this.contextMenuLeft = left;
+      this.contextMenuVisible = true;
+      
+      // 点击其他地方关闭右键菜单
+      setTimeout(() => {
+        document.addEventListener('click', this.closeContextMenu);
+      }, 0);
+    },
+    
+    // 关闭右键菜单
+    closeContextMenu() {
+      this.contextMenuVisible = false;
+      document.removeEventListener('click', this.closeContextMenu);
+    },
+    
+    // 长按开始
+    handleTouchStart(event, file) {
+      this.touchTimer = setTimeout(() => {
+        this.contextMenuFile = file;
+        const rect = event.target.getBoundingClientRect();
+        
+        // 获取菜单元素的预估宽度和高度
+        const menuWidth = 150; // 预估菜单宽度
+        const menuHeight = 200; // 预估菜单高度
+        
+        // 计算菜单位置，确保不超出屏幕边缘
+        let top = rect.top + rect.height / 2;
+        let left = rect.left + rect.width / 2;
+        
+        // 检查右侧边界
+        if (left + menuWidth > window.innerWidth) {
+          left = window.innerWidth - menuWidth - 10;
+        }
+        
+        // 检查底部边界
+        if (top + menuHeight > window.innerHeight) {
+          top = window.innerHeight - menuHeight - 10;
+        }
+        
+        // 确保菜单在屏幕内
+        top = Math.max(10, top);
+        left = Math.max(10, left);
+        
+        this.contextMenuTop = top;
+        this.contextMenuLeft = left;
+        this.contextMenuVisible = true;
+        
+        // 点击其他地方关闭右键菜单
+        setTimeout(() => {
+          document.addEventListener('click', this.closeContextMenu);
+        }, 0);
+      }, 500);
+    },
+    
+    // 长按结束
+    handleTouchEnd() {
+      if (this.touchTimer) {
+        clearTimeout(this.touchTimer);
+        this.touchTimer = null;
+      }
+    },
+    
+    // 从右键菜单编辑文件
+    handleEditFromContext() {
+      if (!this.contextMenuFile) return;
+      
+      const filePath = this.currentDir + '/' + this.contextMenuFile.filename;
+      this.editingFile = {
+        name: this.contextMenuFile.filename,
+        path: filePath,
+        size: this.contextMenuFile.size
+      };
+      this.closeContextMenu();
+    },
+    
+    // 从右键菜单下载文件
+    async handleDownloadFromContext() {
+      if (!this.contextMenuFile) return;
+      
+      const serverFilePath = this.currentDir + '/' + this.contextMenuFile.filename
+      const fileName = this.contextMenuFile.filename
+      this.closeContextMenu();
+      
+      const savePath = await save({title: "Save " + fileName})
+      if (!savePath) {
+        return // 用户取消了选择
+      }
+      
+      // 清空文件
+      await writeFile(savePath, new Uint8Array([]));
+      this.downloadProgress = 1
+      this.downloadShow = true
+      this.downloadTaskId = "task_" + genId()
+      const onDownEvent = new Channel();
+      onDownEvent.onmessage = async ({ event, data }) => {
+        if (event === 'chunk') {
+          // 逐步追加文件
+          await writeFile(savePath, Uint8Array.from(data.data), {
+            append: true,
+          });
+        }
+        if (event === 'process') this.downloadProgress = data.val;
+        if (event === 'cancelled') {
+          this.notify({message: "下载已取消", type: "success"})
+        }
+      };
+      invoke('ssh_sftp_read', {
+        taskId: this.downloadTaskId,
+        sessionId: this.sessionId,
+        filePath: serverFilePath,
+        onDownEvent: onDownEvent,
+      }).catch().finally(() => {
+        this.downloadShow = false;
+      })
+    },
+    
+    // 从右键菜单删除文件
+    handleDeleteFromContext() {
+      if (!this.contextMenuFile) return;
+      
+      this.$confirm("确认删除该文件？", {showClose: false}).then(rv => {
+        const loading = this.$loading({})
+        const path = this.currentDir + '/' + this.contextMenuFile.filename;
+        
+        let promise;
+        if (this.contextMenuFile.is_dir) {
+          promise = invoke('ssh_sftp_remove_dir', {
+            sessionId: this.sessionId,
+            dir: path,
+          })
+        } else {
+          promise = invoke('ssh_sftp_remove_file', {
+            sessionId: this.sessionId,
+            file: path,
+          })
+        }
+        
+        promise.then(_ => {
+          this.closeContextMenu();
+          this.loadDir().catch()
+        })
+        .catch(err => {
+          console.error('删除失败:', err)
+          this.notify.error('删除失败: ' + err)
+        })
+        .finally(() => {
+          loading.close()
+        })
+      }).catch(() => {
+        this.closeContextMenu();
+      })
+    },
+    
+    // 新增创建文件功能
+    async createFile() {
+      const name = prompt('文件名');
+      if (!name) return;
+      const filePath = this.currentDir + '/' + name;
+      
+      // 创建空文件
+      await invoke('ssh_sftp_write', {
+        sessionId: this.sessionId,
+        filePath: filePath,
+        data: []
+      });
+      await this.loadDir();
+    },
+    
+    // 复制完整路径
+    copyFullPath() {
+      if (!this.contextMenuFile) return;
+      const fullPath = this.currentDir + '/' + this.contextMenuFile.filename;
+      navigator.clipboard.writeText(fullPath)
+        .then(() => {
+          this.notify({message: '路径已复制到剪贴板', type: 'success'});
+        })
+        .catch(err => {
+          console.error('复制失败:', err);
+          this.notify.error('复制失败: ' + err);
+        });
+      this.closeContextMenu();
+    },
   },
 }
 </script>
@@ -445,6 +673,27 @@ export default {
   }
 }
 
+.file-info {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+  font-size: 12px;
+  color: #666;
+  white-space: nowrap;
+  
+  .size {
+    min-width: 80px;
+  }
+  
+  .modified {
+    min-width: 120px;
+  }
+  
+  .permissions {
+    min-width: 60px;
+  }
+}
+
 .file-editor-container {
   height: calc(100vh - 200px);
   overflow: hidden;
@@ -456,6 +705,10 @@ export default {
   &:hover {
     background: #333333;
   }
+}
+
+[data-theme="dark"] .file-info {
+  color: #94a3b8;
 }
 
 .icon {
@@ -470,5 +723,39 @@ export default {
 .more {
   font-size: 20px;
   color: #999;
+  margin-left: 8px;
+}
+
+/* 右键菜单样式 */
+.context-menu {
+  position: fixed;
+  background: var(--bg-color-body, #ffffff);
+  border: 1px solid var(--border-color, #e0e0e0);
+  border-radius: 4px;
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.1);
+  z-index: 1000;
+  min-width: 120px;
+  
+  .menu-item {
+    padding: 8px 12px;
+    cursor: pointer;
+    &:hover {
+      background: var(--el-color-primary-light-9);
+      color: var(--el-color-primary);
+    }
+  }
+}
+
+/* 深色主题适配 */
+[data-theme="dark"] .context-menu {
+  background: var(--bg-color-body, #1e1e1e);
+  border: 1px solid var(--border-color, #333333);
+  box-shadow: 0 2px 12px 0 rgba(0, 0, 0, 0.3);
+  
+  .menu-item {
+    &:hover {
+      background: #333333;
+    }
+  }
 }
 </style>
