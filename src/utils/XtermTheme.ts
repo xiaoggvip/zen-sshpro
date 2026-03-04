@@ -4,6 +4,8 @@ const SolarizedDark: ITheme = {
     background: '#002b36',
     foreground: '#839496',
     cursor: '#93a1a1',
+    selectionBackground: '#465362',
+    selectionForeground: '#ffffff',
     black: '#073642',
     red: '#dc322f',
     green: '#859900',
@@ -25,6 +27,8 @@ const OneDark: ITheme = {
     background: '#1e1e1e',
     foreground: '#d4d4d4',
     cursor: '#d4d4d4',
+    selectionBackground: '#404040',
+    selectionForeground: '#ffffff',
     black: '#000000',
     red: '#c62f37',
     green: '#37be78',
@@ -42,10 +46,12 @@ const OneDark: ITheme = {
     brightCyan: '#49b7da',
     brightWhite: '#ffffff',
 };
-const Nord: ITheme = {
+const NordDark: ITheme = {
     background: '#2E3440',
     foreground: '#D8DEE9',
     cursor: '#D8DEE9',
+    selectionBackground: '#4C566A',
+    selectionForeground: '#ffffff',
     black: '#3B4252',
     red: '#BF616A',
     green: '#A3BE8C',
@@ -63,10 +69,12 @@ const Nord: ITheme = {
     brightCyan: '#8FBCBB',
     brightWhite: '#ECEFF4',
 };
-const Gruvbox: ITheme = {
+const GruvboxDark: ITheme = {
     background: '#282828',
     foreground: '#ebdbb2',
     cursor: '#ebdbb2',
+    selectionBackground: '#504945',
+    selectionForeground: '#ffffff',
     black: '#282828',
     red: '#cc241d',
     green: '#98971a',
@@ -90,6 +98,8 @@ const SolarizedLight: ITheme = {
     background: '#fdf6e3',
     foreground: '#657b83',
     cursor: '#657b83',
+    selectionBackground: '#93a1a1',
+    selectionForeground: '#002b36',
     black: '#073642',
     red: '#dc322f',
     green: '#859900',
@@ -112,6 +122,8 @@ const OneLight: ITheme = {
     background: '#ffffff',
     foreground: '#333333',
     cursor: '#333333',
+    selectionBackground: '#b3d9ff',
+    selectionForeground: '#000000',
     black: '#000000',
     red: '#e56161',
     green: '#009800',
@@ -134,8 +146,8 @@ export default {
     _ths: {
         'SolarizedDark': SolarizedDark,
         'OneDark': OneDark,
-        'Nord': Nord,
-        'Gruvbox': Gruvbox,
+        'NordDark': NordDark,
+        'GruvboxDark': GruvboxDark,
         'SolarizedLight': SolarizedLight,
         'OneLight': OneLight
     },
@@ -145,8 +157,8 @@ export default {
     themes: {
         SolarizedDark: 'SolarizedDark',
         OneDark: 'OneDark',
-        Nord: 'Nord',
-        Gruvbox: 'Gruvbox',
+        NordDark: 'NordDark',
+        GruvboxDark: 'GruvboxDark',
         SolarizedLight: 'SolarizedLight',
         OneLight: 'OneLight'
     }

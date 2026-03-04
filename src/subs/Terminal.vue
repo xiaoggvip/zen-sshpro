@@ -422,9 +422,14 @@ export default {
       doc.addEventListener('touchstart', this.onTouchStart, { passive: true })
       doc.addEventListener('touchmove', this.onTouchMove, { passive: false })
       doc.addEventListener('touchend', this.onTouchEnd, { passive: false })
-      // doc.addEventListener('mousedown', this.onMouseStart, { passive: true })
-      // doc.addEventListener('mousemove', this.onTouchMove, { passive: false })
-      // doc.addEventListener('mouseup', this.onTouchEnd, { passive: false })
+      // 添加鼠标事件
+      doc.addEventListener('mousedown', this.onMouseStart, { passive: true })
+      doc.addEventListener('mousemove', this.onTouchMove, { passive: false })
+      doc.addEventListener('mouseup', this.onTouchEnd, { passive: false })
+      // 添加右键菜单事件
+      doc.addEventListener('contextmenu', this.onContextMenu, { passive: false })
+      // 添加键盘事件
+      doc.addEventListener('keydown', this.onKeyDown, { passive: false })
       window.term = this.term
     },
 
@@ -435,9 +440,14 @@ export default {
       doc.removeEventListener('touchstart', this.onTouchStart)
       doc.removeEventListener('touchmove', this.onTouchMove)
       doc.removeEventListener('touchend', this.onTouchEnd)
-      // doc.removeEventListener('mousedown', this.onMouseStart)
-      // doc.removeEventListener('mousemove', this.onTouchMove)
-      // doc.removeEventListener('mouseup', this.onTouchEnd)
+      // 移除鼠标事件
+      doc.removeEventListener('mousedown', this.onMouseStart)
+      doc.removeEventListener('mousemove', this.onTouchMove)
+      doc.removeEventListener('mouseup', this.onTouchEnd)
+      // 移除右键菜单事件
+      doc.removeEventListener('contextmenu', this.onContextMenu)
+      // 移除键盘事件
+      doc.removeEventListener('keydown', this.onKeyDown)
     },
     fun_clientXY(event, name) {
       if (event[name]) {
@@ -576,6 +586,49 @@ export default {
         }
       }
     },
+    /**
+     * 处理右键菜单事件
+     */
+    onContextMenu(event) {
+      event.preventDefault();
+      // 执行粘贴操作
+      navigator.clipboard.readText().then(text => {
+        if (text) {
+          this.term.write(text);
+        }
+      }).catch(err => {
+        console.error('粘贴失败:', err);
+      });
+    },
+    
+    /**
+     * 处理键盘事件
+     */
+    onKeyDown(event) {
+      // 处理 Ctrl+C 复制操作
+      if (event.ctrlKey && event.key === 'c') {
+        const selectionText = this.term.getSelection();
+        if (selectionText) {
+          event.preventDefault();
+          writeText(selectionText).then(() => {
+            this.$notify({
+              type: 'success',
+              message: '已复制到剪贴板',
+              duration: 1500
+            });
+            // 取消选中
+            this.term.clearSelection();
+          }).catch(err => {
+            this.$notify({
+              type: 'error',
+              message: '复制到剪贴板失败：' + err,
+              duration: 2000
+            });
+          });
+        }
+      }
+    },
+    
     /**
      * 更新终端主题
      */
