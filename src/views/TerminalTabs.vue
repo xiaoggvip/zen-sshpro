@@ -196,21 +196,26 @@ export default {
 .terminal-tabs-welcome {
   height: calc(100vh - 100px);
 }
+:deep(.el-tabs__item.is-active) {
+padding-left: 10px !important;
+padding-right: 10px !important;
+}
+:deep(.el-tabs__header .el-tabs__item.is-active) {
+border-left-color: var(--border-color) !important;
+border-bottom-color: var(--el-color-primary) !important;
+color: var(--el-color-primary) !important;
+}
+:deep(.el-tabs__header .el-tabs__item) {
+border-left-color: var(--border-color) !important;
+color: var(--text-color-body) !important;
+border-bottom-color: var(--border-color) !important;
+}
 .terminal-tabs {
   height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 30px);
   background: var(--bg-color-body, #222);
   color: var(--text-color-body, #ffffff);
   :deep(.el-tabs__item) {
     color: var(--text-color-body, #ffffff) !important;
-  }
-  :deep(.el-tabs__item.is-active) {
-    padding-left: 10px !important;
-    padding-right: 10px !important;
-    color: var(--el-color-primary) !important;
-  }
-  :deep(.el-tabs--card>.el-tabs__header .el-tabs__item.is-active) {
-    color: var(--el-color-primary) !important;
-	border-bottom-color: var(--border-color) !important;
   }
   .tab-icon {
     width: 10px;
