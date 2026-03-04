@@ -17,20 +17,31 @@
         </div>
       </el-scrollbar>
     </div>
-    <div v-else-if="configList.length" style="text-align: center;">
+    <div v-else-if="Object.keys(groupedConfigs).length" style="text-align: center;">
       <img class="app-icon" src="/logo.png"/>
       <div style="font-size: 0.9rem;padding: 10px 20px;">
         {{  $t('common.hello') }}
       </div>
       <el-scrollbar class="config-list">
-        <div v-for="once of configList"
-             class="config-item"
-             @click="handleClickConfig(once)"
-             :key="once.host">
-          <div class="title">{{ once.name }}</div>
-          <div class="subtitle">
-            <el-icon v-if="once.isCloud" color="#22c55e"><UploadFilled /></el-icon>
-            {{ once.username }}@{{ once.host }}
+        <div v-for="(configs, groupName) in groupedConfigs"
+             :key="groupName"
+             class="group-container">
+          <div class="group-header" @click="toggleGroup(groupName)">
+            <el-icon :class="{ 'rotate': expandedGroups.includes(groupName) }"><ArrowRight /></el-icon>
+            <span class="group-name">{{ groupName || '未分组' }}</span>
+            <span class="group-count">({{ configs.length }})</span>
+          </div>
+          <div v-if="expandedGroups.includes(groupName)" class="group-content">
+            <div v-for="once of configs"
+                 class="config-item"
+                 @click="handleClickConfig(once)"
+                 :key="once.configId">
+              <div class="title">{{ once.name }}</div>
+              <div class="subtitle">
+                <el-icon v-if="once.isCloud" color="#22c55e"><UploadFilled /></el-icon>
+                {{ once.username }}@{{ once.host }}
+              </div>
+            </div>
           </div>
         </div>
       </el-scrollbar>
@@ -84,14 +95,54 @@ export default {
       configAdd: true,
       config: defaultConfig,
       showDrawer: false,
+      expandedGroups: [],
     }
   },
   computed: {
     configList() {
       return this.appMng.configList
+    },
+    groupedConfigs() {
+      const groups = {};
+      this.configList.forEach(config => {
+        const groupName = config.group || '未分组';
+        if (!groups[groupName]) {
+          groups[groupName] = [];
+        }
+        groups[groupName].push(config);
+      });
+      return groups;
+    }
+  },
+  mounted() {
+    // 初始化时展开所有分组
+    this.expandedGroups = Object.keys(this.groupedConfigs);
+  },
+  watch: {
+    groupedConfigs: {
+      handler(newGroups) {
+        // 当分组变化时，确保新分组也被展开
+        const groupNames = Object.keys(newGroups);
+        groupNames.forEach(groupName => {
+          if (!this.expandedGroups.includes(groupName)) {
+            this.expandedGroups.push(groupName);
+          }
+        });
+        // 移除不存在的分组
+        this.expandedGroups = this.expandedGroups.filter(groupName => groupNames.includes(groupName));
+      },
+      deep: true
     }
   },
   methods: {
+    toggleGroup(groupName) {
+      const index = this.expandedGroups.indexOf(groupName);
+      if (index > -1) {
+        this.expandedGroups.splice(index, 1);
+      } else {
+        this.expandedGroups.push(groupName);
+      }
+    },
     handleConnNew() {
       this.config = Object.assign({}, DEFAULT_CONFIG);
       this.showConnect = true
@@ -152,25 +203,52 @@ $green: #22c55e;
     padding: 0 10px;
     height: calc(100vh - 320px);
     user-select: none;
-    .config-item:first-child {
-      border-top: 1px solid #aeaeae;
-    }
-    .config-item {
-      text-align: left;
-      padding: 5px 10px;
-      border-bottom: 1px solid #aeaeae;
-      &:active {
-        background: #3d3d3d;
-      }
+  }
 
-      .title {
-        font-size: 1.2rem;
-        margin-top: 5px;
-      }
-      .subtitle {
-        font-size: 0.9rem;
-        color: #bebebe;
-      }
+  .group-container {
+    margin-bottom: 10px;
+  }
+
+  .group-header {
+    display: flex;
+    align-items: center;
+    padding: 8px 10px;
+    cursor: pointer;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 4px;
+    margin: 5px 0;
+  }
+
+  .group-name {
+    font-weight: bold;
+    margin-left: 8px;
+    flex: 1;
+  }
+
+  .group-count {
+    font-size: 0.8rem;
+    color: #999;
+  }
+
+  .group-content {
+    margin-left: 20px;
+  }
+
+  .config-item {
+    text-align: left;
+    padding: 5px 10px;
+    border-bottom: 1px solid #aeaeae;
+    &:active {
+      background: #3d3d3d;
+    }
+
+    .title {
+      font-size: 1.2rem;
+      margin-top: 5px;
+    }
+    .subtitle {
+      font-size: 0.9rem;
+      color: #bebebe;
     }
   }
 }
@@ -201,5 +279,15 @@ $green: #22c55e;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* 折叠图标样式 */
+.rotate {
+  transform: rotate(90deg);
+  transition: transform 0.3s;
+}
+
+:deep(.el-icon) {
+  transition: transform 0.3s;
 }
 </style>

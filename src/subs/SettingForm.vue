@@ -25,6 +25,7 @@
         <el-radio :value="0">{{ $t('common.disable') }}</el-radio>
         <el-radio :value="1">Gitee Gist</el-radio>
         <el-radio :value="2">Github Gist</el-radio>
+        <el-radio :value="3">WebDAV</el-radio>
       </el-radio-group>
     </el-form-item>
     <template v-if="settingForm.syncType === 1 || settingForm.syncType === 2">
@@ -37,6 +38,30 @@
       <el-form-item :label="$t('setting.gistsLastSync')">
         <div style="display: block;">
           <span v-if="settingForm.gistsFileId && settingForm.gistsLastSync">
+            {{ settingForm.gistsLastSync }}
+          </span>
+          <span v-else>{{ $t('setting.gistsLastSyncNo') }}</span>
+        </div>
+        <div style="display: block;margin-left: 20px;">
+          <el-button :loading="syncConfigLoading" size="default" type="primary" @click="syncConfig">
+            {{ $t('setting.syncNow') }}
+          </el-button>
+        </div>
+      </el-form-item>
+    </template>
+    <template v-if="settingForm.syncType === 3">
+      <el-form-item :label="$t('setting.webdavUrl')" prop="webdavUrl">
+        <el-input v-model="settingForm.webdavUrl" :placeholder="$t('setting.webdavUrl_placeholder')" />
+      </el-form-item>
+      <el-form-item :label="$t('setting.webdavUsername')" prop="webdavUsername">
+        <el-input v-model="settingForm.webdavUsername" :placeholder="$t('setting.webdavUsername_placeholder')" />
+      </el-form-item>
+      <el-form-item :label="$t('setting.webdavPassword')" prop="webdavPassword">
+        <el-input v-model="settingForm.webdavPassword" type="password" :placeholder="$t('setting.webdavPassword_placeholder')" show-password />
+      </el-form-item>
+      <el-form-item :label="$t('setting.gistsLastSync')">
+        <div style="display: block;">
+          <span v-if="settingForm.gistsLastSync">
             {{ settingForm.gistsLastSync }}
           </span>
           <span v-else>{{ $t('setting.gistsLastSyncNo') }}</span>
@@ -97,6 +122,9 @@ export default {
         gistsAccessToken: [
           { required: true, message: '请输入授权码', trigger: 'blur' },
         ],
+        webdavUrl: [
+          { required: true, message: '请输入WebDAV服务器URL', trigger: 'blur' },
+        ],
       },
       syncConfigLoading: false,
       isMobile: false,
@@ -148,8 +176,17 @@ export default {
         return;
       }
       this.syncConfigLoading = true
-      if (this.setting.gistsFileId) {
-        // 先尝试加载最后配置
+      if (this.setting.syncType === 1 || this.setting.syncType === 2) {
+        if (this.setting.gistsFileId) {
+          // 先尝试加载最后配置
+          try {
+            await this.setting.loadByCloud();
+          }catch (error) {
+            console.error(error);
+          }
+        }
+      } else if (this.setting.syncType === 3) {
+        // WebDAV 同步
         try {
           await this.setting.loadByCloud();
         }catch (error) {

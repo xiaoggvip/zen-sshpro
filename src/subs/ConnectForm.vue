@@ -3,6 +3,15 @@
     <el-form-item :label="$t('connect.name')" prop="name">
       <el-input v-model="config.name" :placeholder="$t('connect.name_placeholder')" />
     </el-form-item>
+    <el-form-item :label="$t('connect.group')">
+      <el-autocomplete
+          v-model="config.group"
+          :placeholder="$t('connect.group_placeholder')"
+          :fetch-suggestions="querySearch"
+          clearable
+          style="width: 100%"
+      />
+    </el-form-item>
     <el-form-item :label="$t('connect.host')" prop="host">
       <el-input v-model="config.host" :placeholder="$t('connect.host_placeholder')" />
     </el-form-item>
@@ -84,6 +93,7 @@ import {useMngStore} from "@/store.js";
 
 export const DEFAULT_CONFIG = {
   name: '',
+  group: '',
   host: '',
   port: 22,
   username: 'root',
@@ -106,13 +116,12 @@ export default {
 
       configRules: {
         name: [
-          { required: true, trigger: 'blur' },
-          { min: 1, max: 200, message: this.$t('connect.name_message'), trigger: 'blur' },
+          { required: true, message: this.$t('connect.name_message'), trigger: 'blur' },
         ],
         host: [ { required: true, message: this.$t('connect.host_message'),trigger: 'blur' } ],
         port: [ { required: true, message: this.$t('connect.port_message'),trigger: 'blur' } ],
         username: [ { required: true, message: this.$t('connect.username_message'),trigger: 'blur' } ],
-        password: [ { required: true, message: this.$t('connect.password_message'),trigger: 'blur' } ],
+        password: [ { required: false, message: this.$t('connect.password_message'),trigger: 'blur' } ],
       }
     }
   },
@@ -123,6 +132,16 @@ export default {
       } else {
         return this.bastionSessions
       }
+    },
+    groups() {
+      const configs = useMngStore().configList;
+      const groups = new Set();
+      configs.forEach(config => {
+        if (config.group) {
+          groups.add(config.group);
+        }
+      });
+      return Array.from(groups).sort();
     },
     config: {
       get() {
@@ -157,6 +176,16 @@ export default {
     reset() {
       this.config = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
       this.config.authType = 'password';
+    },
+    querySearch(queryString, callback) {
+      const groups = this.groups;
+      const results = queryString ? groups.filter(group => {
+        return group.toLowerCase().includes(queryString.toLowerCase());
+      }) : groups;
+      callback(results.map(group => ({
+        value: group,
+        label: group
+      })));
     }
   }
 };
@@ -183,9 +212,14 @@ export default {
     color: var(--text-color-body, #333333) !important;
     font-weight: 500;
   }
+  :deep(.el-input__inner),
   :deep(.el-radio__label) {
     color: var(--text-color-body, #333333) !important;
   }
-  
+  :deep(.el-input-number__decrease) ,:deep(.el-input-number__increase),:deep(.el-select__wrapper){
+	background-color: var(--bg-color-body, #ffffff) !important;
+    color: var(--text-color-body, #333333) !important;
+    border-color: var(--border-color, #333333) !important;
+  }
 }
 </style>

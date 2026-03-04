@@ -8,6 +8,7 @@ import {
 } from "@/utils/plugin-keyring.js";
 import {CONSTANT, genId} from "@/commons.js";
 import client from "@/request.js"
+import {CloudSyncFactory} from "@/services/cloud/index.js"
 
 // config 前缀 k_
 // session 前缀 s_
@@ -73,6 +74,11 @@ export const appConfigStore = defineStore('AppConf', {
         gistsAccessToken: null,
         gistsFileId: null,
         gistsLastSync: null,
+        
+        // WebDAV 配置
+        webdavUrl: null,
+        webdavUsername: null,
+        webdavPassword: null,
 
         // 虚拟键盘配置
         virtualKeyboardVibrate: 0,
@@ -87,6 +93,9 @@ export const appConfigStore = defineStore('AppConf', {
             this.gistsAccessToken = setting.gistsAccessToken
             this.gistsFileId = setting.gistsFileId
             this.gistsLastSync = setting.gistsLastSync
+            this.webdavUrl = setting.webdavUrl
+            this.webdavUsername = setting.webdavUsername
+            this.webdavPassword = setting.webdavPassword
             this.virtualKeyboardVibrate = setting.virtualKeyboardVibrate
             this.locale = setting.locale
             this.theme = setting.theme
@@ -110,56 +119,20 @@ export const appConfigStore = defineStore('AppConf', {
             let contentEncrypted = res[0];
             let nonce = res[1];
 
-            //2. 生成存储数据
-            let files = {
-                'SyncCloud.json': {
-                    content: JSON.stringify({
-                        content: contentEncrypted,
-                        nonce: nonce,
-                        salt: salt,
-                    }),
-                }
-            }
+            //3. 获取同步服务并执行同步
+            const syncService = CloudSyncFactory.getSyncService(this.syncType);
+            const syncResult = await syncService.syncToCloud(
+                this.gistsFileId,
+                this.gistsAccessToken,
+                contentEncrypted,
+                nonce,
+                salt
+            );
 
-            //3. 生成请求参数
-            const url = ["", "https://gitee.com/api/v5/gists", "https://api.github.com/gists"][this.syncType]
-            const headers = {
-                headers: {
-                    "Accept": "application/vnd.github+json",
-                    "Authorization": "Bearer " + this.gistsAccessToken,
-                    "X-GitHub-Api-Version": "2022-11-28",
-                }
-            }
-
-            //4. 请求同步
-            const time = new Date().toLocaleString()
-            if (that.gistsFileId) {
-                // 注：必须同步更新description
-                const res = await client.patch(url + "/" + that.gistsFileId, {
-                    access_token: that.gistsAccessToken,
-                    files: files,
-                    description: 'ZenSSH Sync @' + time,
-                    id: that.gistsFileId
-                }, headers)
-                if (res.status === 200) {
-                    that.gistsFileId = res.data.id
-                    that.gistsLastSync = time
-                } else {
-                    throw new Error("同步请求失败，错误码：" + res.status + " " + res.statusText);
-                }
-            } else {
-                const res = await client.post(url, {
-                    access_token: that.gistsAccessToken,
-                    files: files,
-                    description: 'ZenSSH Sync @' + time,
-                    public: false,
-                }, headers)
-                if (res.status === 201) {
-                    that.gistsFileId = res.data.id
-                    that.gistsLastSync = time
-                } else {
-                    throw new Error("同步请求失败，错误码：" + res.status + " " + res.statusText);
-                }
+            //4. 更新同步状态
+            if (syncResult.success) {
+                this.gistsFileId = syncResult.gistsFileId;
+                this.gistsLastSync = syncResult.gistsLastSync;
             }
         },
         async loadByCloud() {
@@ -168,31 +141,16 @@ export const appConfigStore = defineStore('AppConf', {
             }
             let userPass = await appRunState().keyringGet();
 
-            let syncUrl = this.syncType === 1 ? 'https://gitee.com/api/v5/gists/' : 'https://api.github.com/gists/'
-            syncUrl = syncUrl + this.gistsFileId +
-                // 兼容gitee的参数
-                "?access_token=" + this.gistsAccessToken
-                + "&id=" + this.gistsFileId
-                + "&time=" + new Date().getTime();
-            const headers = { // 兼容github 的请求头
-                "Accept": "application/vnd.github+json",
-                "Authorization": "Bearer " + this.gistsAccessToken,
-                "X-GitHub-Api-Version": "2022-11-28",
-            }
-
-            // 加载并解密数据
-            const res = await client.get(syncUrl, {headers: headers})
-            const cloudJson = JSON.parse(res.data.files['SyncCloud.json'].content)
-            // 通过加密salt 获取真实密钥
-            let keyB64 = await invoke("encrypt_derive_key", {password: userPass, salt: cloudJson.salt});
-            const decrypt = await invoke("encrypt_decrypt_data", {
-                cipherB64: cloudJson.content,
-                nonceB64: cloudJson.nonce,
-                keyB64: keyB64,
-            });
+            // 获取同步服务并执行加载
+            const syncService = CloudSyncFactory.getSyncService(this.syncType);
+            const loadResult = await syncService.loadFromCloud(
+                this.gistsFileId,
+                this.gistsAccessToken,
+                userPass
+            );
 
             // 合并配置
-            const cloudContent = JSON.parse(decrypt);
+            const cloudContent = loadResult.cloudContent;
             const localContent = useMngStore().$state
             let mergedList = mergeList(cloudContent.configList, localContent.configList, 'configId')
             // 标记本地/云端
@@ -206,7 +164,7 @@ export const appConfigStore = defineStore('AppConf', {
                 ...localContent,
                 configList: mergedList
             };
-            this.gistsLastSync = new Date(res.data.updated_at).toLocaleString()
+            this.gistsLastSync = new Date(loadResult.updatedAt).toLocaleString()
             return true
         },
     }
@@ -241,6 +199,7 @@ export const useMngStore = defineStore('UserConf', {
             if (!config.timeout) config.timeout = 30;
             if (!config.keepaliveInterval) config.keepaliveInterval = 30;
             if (!config.authType) config.authType = 'password';
+            if (config.group === undefined) config.group = '';
         },
         removeConfig(id) {
             this.configList = this.configList.filter(item => item.configId !== id)
@@ -249,7 +208,7 @@ export const useMngStore = defineStore('UserConf', {
         updateConfig(config) {
             this.normalizeConfig(config);
             let find = this.configList.find(item => item.configId === config.configId)
-            if (config.passwordNew !== "***************") {
+            if (config.passwordNew !== "***************" && config.passwordNew) {
                 config.password = config.passwordNew;
             }
             delete config.passwordNew;

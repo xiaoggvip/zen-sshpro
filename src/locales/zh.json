@@ -24,6 +24,8 @@
   "connect": {
     "name": "名称",
     "name_placeholder": "请输入连接名称",
+    "group": "分组",
+    "group_placeholder": "请输入分组名称",
     "host": "主机",
     "host_placeholder": "主机地址",
     "port": "端口",
@@ -57,6 +59,23 @@
   "sftp": {
     "main": "文件管理"
   },
+  "fileEditor": {
+    "download": "下载",
+    "readOnly": "只读",
+    "edit": "编辑",
+    "close": "关闭",
+    "loading": "加载文件内容...",
+    "nonTextFile": "无法加载非文本文件，请下载后查看",
+    "loadError": "加载文件失败: ",
+    "saveSuccess": "文件保存成功",
+    "saveErrorPermission": "保存文件失败: 权限不足，请检查文件权限",
+    "saveError": "保存文件失败: ",
+    "saveErrorUnknown": "保存文件失败: 未知错误",
+    "discardChanges": "已撤销所有更改",
+    "noConnectionInfo": "无法获取连接信息",
+    "downloadSuccess": "文件下载成功",
+    "downloadError": "下载文件失败: "
+  },
   "setting": {
     "sync_config": "配置云同步：",
     "syncType": "同步方式",
@@ -69,6 +88,12 @@
     "gistsFileId_placeholder": "配置ID",
     "gistsLastSync": "同步状态",
     "gistsLastSyncNo": "从未同步",
+    "webdavUrl": "地址",
+    "webdavUrl_placeholder": "WebDAV服务器地址",
+    "webdavUsername": "用户名",
+    "webdavUsername_placeholder": "WebDAV用户名",
+    "webdavPassword": "密码",
+    "webdavPassword_placeholder": "WebDAV密码",
     "theme": "主题",
     "dark": "暗色",
     "light": "亮色",

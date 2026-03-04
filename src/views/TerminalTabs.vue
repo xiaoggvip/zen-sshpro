@@ -228,6 +228,8 @@ border-bottom-color: var(--border-color) !important;
 
   .setting-tab {
     padding: 20px;
+    max-height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 120px);
+    overflow-y: auto;
   }
 }
 @media (max-width: 768px) {

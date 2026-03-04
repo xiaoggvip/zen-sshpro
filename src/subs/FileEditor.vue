@@ -27,27 +27,27 @@
           @click="downloadFile" 
           :loading="downloading"
         >
-          下载
+          {{ $t('fileEditor.download') }}
         </el-button>
         <el-switch
           v-model="readOnly"
           size="small"
-          active-text="只读"
-          inactive-text="编辑"
+          :active-text="$t('fileEditor.readOnly')"
+          :inactive-text="$t('fileEditor.edit')"
           style="margin-left: 8px;"
         />
         <el-button 
           size="small" 
           @click.stop="$emit('close')"
         >
-          关闭
+          {{ $t('fileEditor.close') }}
         </el-button>
       </div>
     </div>
     
     <div class="editor-content" ref="editorContainer">
       <div v-if="loading" class="loading-overlay">
-        <div class="loading-text">加载文件内容...</div>
+        <div class="loading-text">{{ $t('fileEditor.loading') }}</div>
       </div>
       <div v-show="!loading" ref="monacoEditor" class="monaco-container"></div>
     </div>
@@ -233,13 +233,13 @@ async function loadFileContent() {
       initMonacoEditor()
     }
   } catch (error) {
-    console.error('加载文件失败:', error)
-    if (typeof error === 'string' && error.includes('UTF-8')) {
-      ElMessage.warning('无法加载非文本文件，请下载后查看')
-    } else {
-      ElMessage.error('加载文件失败: ' + error)
-    }
-  } finally {
+      console.error('加载文件失败:', error)
+      if (typeof error === 'string' && error.includes('UTF-8')) {
+        ElMessage.warning($t('fileEditor.nonTextFile'))
+      } else {
+        ElMessage.error($t('fileEditor.loadError') + error)
+      }
+    } finally {
     loading.value = false
   }
 }
@@ -261,17 +261,17 @@ async function saveFile() {
     
     originalContent.value = content
     hasUnsavedChanges.value = false
-    ElMessage.success('文件保存成功')
+    ElMessage.success($t('fileEditor.saveSuccess'))
   } catch (error) {
     console.error('保存文件失败:', error)
     if (typeof error === 'string') {
       if (error.includes('权限')) {
-        ElMessage.error('保存文件失败: 权限不足，请检查文件权限')
+        ElMessage.error($t('fileEditor.saveErrorPermission'))
       } else {
-        ElMessage.error('保存文件失败: ' + error)
+        ElMessage.error($t('fileEditor.saveError') + error)
       }
     } else {
-      ElMessage.error('保存文件失败: 未知错误')
+      ElMessage.error($t('fileEditor.saveErrorUnknown'))
     }
   } finally {
     saving.value = false
@@ -283,14 +283,14 @@ function discardChanges() {
   if (editor && originalContent.value) {
     editor.setValue(originalContent.value)
     hasUnsavedChanges.value = false
-    ElMessage.info('已撤销所有更改')
+    ElMessage.info($t('fileEditor.discardChanges'))
   }
 }
 
 // 下载文件
 async function downloadFile() {
   if (!props.sessionId) {
-    ElMessage.error('无法获取连接信息')
+    ElMessage.error($t('fileEditor.noConnectionInfo'))
     return
   }
   
@@ -325,10 +325,10 @@ async function downloadFile() {
       onDownEvent: onDownEvent
     })
     
-    ElMessage.success('文件下载成功')
+    ElMessage.success($t('fileEditor.downloadSuccess'))
   } catch (error) {
     console.error('下载文件失败:', error)
-    ElMessage.error('下载文件失败: ' + error)
+    ElMessage.error($t('fileEditor.downloadError') + error)
   } finally {
     downloading.value = false
   }

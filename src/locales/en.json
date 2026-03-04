@@ -24,6 +24,8 @@
   "connect": {
     "name": "Name",
     "name_placeholder": "Please enter a connection name",
+    "group": "Group",
+    "group_placeholder": "Please enter a group name",
     "host": "Host",
     "host_placeholder": "Host address",
     "port": "Port",
@@ -57,6 +59,23 @@
   "sftp": {
     "main": "File Browser"
   },
+  "fileEditor": {
+    "download": "Download",
+    "readOnly": "Read Only",
+    "edit": "Edit",
+    "close": "Close",
+    "loading": "Loading file content...",
+    "nonTextFile": "Cannot load non-text files, please download to view",
+    "loadError": "Failed to load file: ",
+    "saveSuccess": "File saved successfully",
+    "saveErrorPermission": "Failed to save file: Insufficient permissions, please check file permissions",
+    "saveError": "Failed to save file: ",
+    "saveErrorUnknown": "Failed to save file: Unknown error",
+    "discardChanges": "All changes have been reverted",
+    "noConnectionInfo": "Cannot get connection information",
+    "downloadSuccess": "File downloaded successfully",
+    "downloadError": "Failed to download file: "
+  },
   "setting": {
     "sync_config": "Cloud Sync:",
     "syncType": "Sync",
@@ -69,6 +88,12 @@
     "gistsFileId_placeholder": "Configuration ID",
     "gistsLastSync": "Status",
     "gistsLastSyncNo": "Never synced",
+    "webdavUrl": "URL",
+    "webdavUrl_placeholder": "WebDAV server URL",
+    "webdavUsername": "Username",
+    "webdavUsername_placeholder": "WebDAV username",
+    "webdavPassword": "Password",
+    "webdavPassword_placeholder": "WebDAV password",
     "theme": "Theme",
     "dark": "Dark",
     "light": "Light",
