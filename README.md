@@ -27,9 +27,16 @@ ZenSSHPro 是一个功能强大的 SSH 终端工具，基于 [ZenSSH](https://gi
 
 ### 前置要求
 
-- Node.js 16+
-- Rust 1.75+
-- Tauri CLI
+- **通用要求**
+  - Node.js 16+
+  - Rust 1.75+
+  - Tauri CLI
+
+- **移动端开发额外要求**
+  - JDK 17+
+  - Android SDK
+  - Android NDK
+  - 配置 ANDROID_HOME 环境变量
 
 ### 安装依赖
 
@@ -69,6 +76,42 @@ npm run build
 
 ```bash
 npm run tauri build
+```
+
+### 构建移动应用（Android）
+
+#### 前置要求
+
+- Android 开发环境
+  - JDK 17+
+  - Android SDK
+  - Android NDK
+  - 配置 ANDROID_HOME 环境变量
+
+#### 构建步骤
+
+1. 确保已安装所有依赖
+
+```bash
+npm install
+```
+
+2. 构建 Android 应用
+
+```bash
+npm run tauri android build
+```
+
+3. 构建完成后，APK 文件将生成在以下目录：
+
+```
+src-tauri/target/aarch64-linux-android/release/bundle/apk/
+```
+
+#### 开发模式运行
+
+```bash
+npm run and_dev
 ```
 
 ## 配置说明
