@@ -13,6 +13,19 @@ val tauriProperties = Properties().apply {
     }
 }
 
+// 加载keystore配置
+val keystoreProperties = Properties().apply {
+    val propFile = file("../keystore.properties")
+    if (propFile.exists()) {
+        propFile.inputStream().use { load(it) }
+        println("Keystore properties loaded successfully")
+        println("Store file: ${getProperty("storeFile")}")
+        println("Key alias: ${getProperty("keyAlias")}")
+    } else {
+        println("Keystore properties file not found")
+    }
+}
+
 android {
     compileSdk = 36
     namespace = "com.xiaogg.zensshpro"
@@ -24,13 +37,26 @@ android {
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
+    signingConfigs {
+        create("release") {
+            val storeFilePath = keystoreProperties.getProperty("storeFile")
+            val storeFileValue = file(storeFilePath)
+            storeFile = storeFileValue
+            storePassword = keystoreProperties.getProperty("password")
+            keyAlias = keystoreProperties.getProperty("keyAlias")
+            keyPassword = keystoreProperties.getProperty("password")
+            println("Signing config created with store file: ${storeFileValue.absolutePath}")
+            println("Store file exists: ${storeFileValue.exists()}")
+        }
+    }
     buildTypes {
         getByName("debug") {
             manifestPlaceholders["usesCleartextTraffic"] = "true"
             isDebuggable = true
             isJniDebuggable = true
             isMinifyEnabled = false
-            packaging {                jniLibs.keepDebugSymbols.add("*/arm64-v8a/*.so")
+            packaging {
+                jniLibs.keepDebugSymbols.add("*/arm64-v8a/*.so")
                 jniLibs.keepDebugSymbols.add("*/armeabi-v7a/*.so")
                 jniLibs.keepDebugSymbols.add("*/x86/*.so")
                 jniLibs.keepDebugSymbols.add("*/x86_64/*.so")
@@ -38,6 +64,7 @@ android {
         }
         getByName("release") {
             isMinifyEnabled = true
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 *fileTree(".") { include("**/*.pro") }
                     .plus(getDefaultProguardFile("proguard-android-optimize.txt"))
