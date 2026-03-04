@@ -1,8 +1,8 @@
 [package]
-name = "ZenSSH"
+name = "ZenSSHPro"
 version = "0.1.0"
 description = "SSH client"
-authors = ["KisChang"]
+authors = ["KisChang", "xiaogg"]
 edition = "2021"
 
 [lib]
