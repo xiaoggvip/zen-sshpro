@@ -83,7 +83,7 @@ const SCROLL_SPEED = 12;     // 滚动速度（越小越快）
 
 export default {
   name: "Terminal",
-  components: {Keyboard, PortForward, draggable},
+  components: {Keyboard, PortForward},
   props: {
     session: {
       type: Object,
