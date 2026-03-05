@@ -20,7 +20,7 @@
           </el-sub-menu>-->
           <el-menu-item index="2" @click="toggleSessionManage">{{ $t('main.host') }}</el-menu-item>
           <el-menu-item index="3" @click="openSetting">{{ $t('main.setting') }}</el-menu-item>
-          <el-menu-item index="4" @click="handleCheckUpdate(true)">{{update ? ("检测到更新：" + update.version) : "检查更新"}}</el-menu-item>
+          <el-menu-item index="4" @click="handleCheckUpdate(true)">{{update ? ($t('app.updateAvailable') + update.version) : $t('app.checkUpdate')}}</el-menu-item>
           <el-menu-item index="5" @click="showAbout">{{ $t('main.about') }}</el-menu-item>
         </el-menu>
 
@@ -85,8 +85,8 @@ export default {
       let syncPass = await appRunState().keyringGet()
       if (!syncPass) { //必须初始化密钥
         let setPass = await this.$prompt(
-            "请设置端到端加密密钥。<br/><span style='font-weight: bold;color: #F40;'>注意：请您务必保管好您的密钥，丢失您的数据无法恢复！</span>",
-            "设置密钥", {
+            this.$t('app.setKeyPrompt'),
+            this.$t('app.setKey'), {
               showClose: false,
               showCancelButton: false,
               closeOnClickModal: false,
@@ -94,7 +94,7 @@ export default {
               dangerouslyUseHTMLString: true,
             });
         if (!setPass.value) {
-          this.notify({message: "务必设置密钥才可以使用本程序！", type: "warning", zIndex: 19999});
+          this.notify({message: this.$t('app.mustSetKey'), type: "warning", zIndex: 19999});
           continue;
         }
         await appRunState().keyringSet(setPass.value)
@@ -225,7 +225,7 @@ export default {
       useTabsStore().connList.push({
         id: 'setting',
         type: 'setting',
-        title: '设置',
+        title: this.$t('main.setting'),
         state: 1
       })
     },

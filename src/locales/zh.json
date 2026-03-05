@@ -78,9 +78,9 @@
     "downloadError": "下载文件失败: "
   },
   "setting": {
-    "sync_config": "配置云同步：",
+    "sync_config": "配置云同步",
     "syncType": "同步方式",
-    "base_config": "基础配置：",
+    "base_config": "基础配置",
     "keyring": "加密密钥",
     "syncToCloud": "同步到云端",
     "syncFromCloud": "从云端同步",
@@ -106,6 +106,14 @@
     "close": "关闭",
     "portForward": "端口转发",
     "virtualKeyboard": "虚拟键盘"
+  },
+  "app": {
+    "checkUpdate": "检查更新",
+    "updateAvailable": "检测到更新：",
+    "searchHost": "搜索主机",
+    "setKey": "设置密钥",
+    "mustSetKey": "务必设置密钥才可以使用本程序！",
+    "setKeyPrompt": "请设置端到端加密密钥。<br/><span style='font-weight: bold;color: #F40;'>注意：请您务必保管好您的密钥，丢失您的数据无法恢复！</span>"
   },
   "portForward": {
     "title": "端口转发",

@@ -3,7 +3,7 @@
     <div class="search-box">
       <el-input
           v-model="searchText"
-          placeholder="搜索主机"
+          :placeholder="$t('app.searchHost')"
           clearable
           style="width: 100%;"
       >

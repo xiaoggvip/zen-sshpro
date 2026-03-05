@@ -78,9 +78,9 @@
     "downloadError": "Failed to download file: "
   },
   "setting": {
-    "sync_config": "Cloud Sync:",
+    "sync_config": "Cloud Sync",
     "syncType": "Sync",
-    "base_config": "Basic:",
+    "base_config": "Basic",
     "keyring": "Keyring",
     "syncToCloud": "Sync to Cloud",
     "syncFromCloud": "Sync from Cloud",
@@ -106,6 +106,14 @@
     "close": "Close",
     "portForward": "Port Forward",
     "virtualKeyboard": "Virtual Keyboard"
+  },
+  "app": {
+    "checkUpdate": "Check for Updates",
+    "updateAvailable": "Update available: ",
+    "searchHost": "Search Host",
+    "setKey": "Set Key",
+    "mustSetKey": "You must set a key to use this program!",
+    "setKeyPrompt": "Please set the end-to-end encryption key. <br/><span style='font-weight: bold;color: #F40;'>Note: Please keep your key safe, if lost your data cannot be recovered!</span>"
   },
   "portForward": {
     "title": "Port Forward",
