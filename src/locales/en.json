@@ -4,6 +4,7 @@
     "lang": "Language",
     "cancel": "Cancel",
     "submit": "Save Configuration",
+    "confirm": "Confirm",
     "create": "Create",
     "update": "Update",
     "delete": "Delete",
@@ -99,5 +100,26 @@
     "dark": "Dark",
     "light": "Light",
     "terminalTheme": "Terminal Theme"
+  },
+  "menu": {
+    "open": "Menu",
+    "close": "Close",
+    "portForward": "Port Forward",
+    "virtualKeyboard": "Virtual Keyboard"
+  },
+  "portForward": {
+    "title": "Port Forward",
+    "add": "Add",
+    "close": "Close",
+    "empty": "No port forwards",
+    "addTitle": "Add Port Forward",
+    "localPort": "Local Port",
+    "remoteHost": "Remote Host",
+    "remotePort": "Remote Port",
+    "remoteHostPlaceholder": "Remote target address",
+    "remoteHostRequired": "Please enter remote host address",
+    "createSuccess": "Port forward created successfully",
+    "createFailed": "Failed to create port forward: ",
+    "closeFailed": "Failed to close port forward: "
   }
 }

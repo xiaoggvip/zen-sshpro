@@ -4,6 +4,7 @@
     "lang": "国际化",
     "cancel": "取消",
     "submit": "保存配置",
+    "confirm": "确定",
     "create": "创建",
     "update": "修改",
     "delete": "删除",
@@ -99,5 +100,26 @@
     "dark": "暗色",
     "light": "亮色",
     "terminalTheme": "终端主题"
+  },
+  "menu": {
+    "open": "菜单",
+    "close": "关闭",
+    "portForward": "端口转发",
+    "virtualKeyboard": "虚拟键盘"
+  },
+  "portForward": {
+    "title": "端口转发",
+    "add": "添加",
+    "close": "关闭",
+    "empty": "暂无端口转发",
+    "addTitle": "添加端口转发",
+    "localPort": "本地端口",
+    "remoteHost": "远程主机",
+    "remotePort": "远程端口",
+    "remoteHostPlaceholder": "远程目标地址",
+    "remoteHostRequired": "请输入远程主机地址",
+    "createSuccess": "端口转发创建成功",
+    "createFailed": "创建端口转发失败: ",
+    "closeFailed": "关闭端口转发失败: "
   }
 }

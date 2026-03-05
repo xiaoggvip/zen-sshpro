@@ -1,5 +1,5 @@
 <template>
-  <div class="keyboard">
+  <div class="keyboard" :class="{ 'shortcut': isShortcut }">
     <!-- 顶部功能行 -->
     <div class="row">
       <key-btn :code="'\x1b'" title="Esc" @press="onDown"/>
@@ -20,41 +20,44 @@
       <key-btn :code="'.'" title="." @press="onDown"/>
     </div>
 
-    <!-- 数字行 -->
-    <div class="row">
-      <key-btn v-for="key in currentNumbers"
-               :key="key"
-               :code="key" :title="key"
-               @press="onDown"/>
-    </div>
+    <!-- 完整键盘 -->
+    <template v-if="!isShortcut">
+      <!-- 数字行 -->
+      <div class="row">
+        <key-btn v-for="key in currentNumbers"
+                 :key="key"
+                 :code="key" :title="key"
+                 @press="onDown"/>
+      </div>
 
-    <!-- 字母区 -->
-    <div class="row" v-for="row in currentLetters" :key="row.join('')">
-      <key-btn v-for="key in row"
-               :disabled="key === ''"
-               :class="[keyClass(key)]"
-               :key="key"
-               :code="key" :title="key"
-               @press="onDown"/>
-    </div>
+      <!-- 字母区 -->
+      <div class="row" v-for="row in currentLetters" :key="row.join('')">
+        <key-btn v-for="key in row"
+                 :disabled="key === ''"
+                 :class="[keyClass(key)]"
+                 :key="key"
+                 :code="key" :title="key"
+                 @press="onDown"/>
+      </div>
 
-    <!-- 底部功能行 -->
-    <div class="row">
-      <key-btn :class="[keyClass('Ctrl')]" :code="'Ctrl'" title="Ctrl" @press="onDown"/>
+      <!-- 底部功能行 -->
+      <div class="row">
+        <key-btn :class="[keyClass('Ctrl')]" :code="'Ctrl'" title="Ctrl" @press="onDown"/>
 
 
-      <key-btn :code="'Symbol'" title="." @press="toggleSymbol">
-        {{ mode === 'symbol' ? 'ABC' : '?123' }}
-      </key-btn>
+        <key-btn :code="'Symbol'" title="." @press="toggleSymbol">
+          {{ mode === 'symbol' ? 'ABC' : '?123' }}
+        </key-btn>
 
-      <key-btn style="flex: 3;"
-               :code="' '"
-               title="Space" @press="onDown"/>
+        <key-btn style="flex: 3;"
+                 :code="' '"
+                 title="Space" @press="onDown"/>
 
-      <key-btn style="flex: 2;"
-               :class="[keyClass('Enter')]"
-               :code="'Enter'" title="Enter" @press="onDown"/>
-    </div>
+        <key-btn style="flex: 2;"
+                 :class="[keyClass('Enter')]"
+                 :code="'Enter'" title="Enter" @press="onDown"/>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -83,6 +86,12 @@ const fnMap = {
 export default {
   name: "Keyboard",
   components: {KeyBtn},
+  props: {
+    isShortcut: {
+      type: Boolean,
+      default: false
+    }
+  },
   data() {
     return {
       shift: false,
@@ -233,6 +242,10 @@ export default {
   padding: 4px;
   user-select: none;
   touch-action: manipulation;
+  
+  &.shortcut {
+    height: 100%;
+  }
 }
 
 .row {

@@ -2,49 +2,66 @@
   <div class="terminal-container" ref="container">
     <div ref="terminal" class="my-terminal" :style="termStyle"></div>
 
+    <!-- 右侧浮动菜单栏 -->
+    <div class="floating-menu right-menu" 
+         :class="{ 'menu-open': menuOpen }"
+         :style="{ top: menuPosition.top + 'px', right: menuPosition.right + 'px' }">
+      <!-- 菜单头部 - 可拖拽区域 -->
+      <div class="menu-header" v-if="!menuOpen" @mousedown="startDrag">
+        <div class="menu-toggle" @click="toggleMenu">
+          <span class="menu-icon">☰</span>
+        </div>
+      </div>
+      
+      <!-- 菜单内容 -->
+      <div class="menu-content" v-show="menuOpen">
+        <!-- 左侧菜单图标 -->
+        <div class="menu-items">
+          <!-- 动态生成菜单项 -->
+      
+		  <!-- 菜单头部 - 可拖拽区域（打开状态） -->
+		  <div class="menu-header" @mousedown="startDrag">
+			<div class="menu-toggle" @click="toggleMenu">
+			  <span class="menu-icon">☰</span>
+			</div>
+		  </div>
+          <div 
+            v-for="item in menuItems" 
+            :key="item.id"
+            class="menu-item"
+            :class="{active: item.id==isMenuItemActive}"
+            :data-title="($t(item.title) || item.title)"
+            @click="handleMenuAction(item)"
+          >
+            <span class="item-icon">{{ item.icon }}</span>
+          </div>
+          
+        </div>
+        
+        <!-- 右侧选项卡内容 -->
+        <div class="menu-tab-content" v-show="showPortForwardPanel">
+          <port-forward 
+            :session-id="sessionId"
+            @forward-added="handleForwardSuccess"
+            @forward-closed="handleForwardClosed"
+          />
+        </div>
+      </div>
+    </div>
+
+    <!-- 虚拟键盘 -->
     <div v-if="enableKeyboard" class="footer-keyboard" v-show="showKeyboard">
       <keyboard @press="pressKeyboard" @click.stop="()=>{}"/>
+    </div>
+
+    <!-- 移动端软键盘上方的快捷键盘 -->
+    <div v-if="enableKeyboard && !showKeyboard" class="footer-shortcut-keyboard">
+      <keyboard @press="pressKeyboard" @click.stop="()=>{}" :isShortcut="true"/>
     </div>
 
     <div v-if="showAutocomplete.show" class="show-autocomplete" :style="showAutocomplete">
       <div>ls</div>
       <div>ls -al</div>
-    </div>
-
-    <!-- TODO 端口转发面板  暂不支持 -->
-    <div class="port-forward">
-      <div v-if="portForwards.length > 0" class="port-forward-panel">
-        <div class="panel-header">
-          <span>端口转发</span>
-          <el-button size="small" type="primary" @click="showPortForwardDialog">添加</el-button>
-        </div>
-        <div v-for="pf in portForwards" :key="pf.id" class="forward-item">
-          <span>{{ pf.local_host }}:{{ pf.local_port }} -> {{ pf.remote_host }}:{{ pf.remote_port }}</span>
-          <el-button size="small" type="danger" @click="closePortForward(pf)">关闭</el-button>
-        </div>
-      </div>
-      <div v-else class="port-forward-empty">
-        <el-button size="small" @click="showPortForwardDialog" v-if="!closed">端口转发</el-button>
-      </div>
-
-      <!-- 端口转发对话框 -->
-      <el-dialog v-model="showPortForward" title="添加端口转发" width="400px">
-        <el-form :model="forwardConfig" label-width="80px">
-          <el-form-item label="本地端口">
-            <el-input-number v-model="forwardConfig.local_port" :min="1024" :max="65535" style="width: 100%"/>
-          </el-form-item>
-          <el-form-item label="远程主机">
-            <el-input v-model="forwardConfig.remote_host" placeholder="远程目标地址" />
-          </el-form-item>
-          <el-form-item label="远程端口">
-            <el-input-number v-model="forwardConfig.remote_port" :min="1" :max="65535" style="width: 100%"/>
-          </el-form-item>
-        </el-form>
-        <template #footer>
-          <el-button @click="showPortForward = false">{{ $t('common.cancel') }}</el-button>
-          <el-button type="primary" @click="createPortForward">确定</el-button>
-        </template>
-      </el-dialog>
     </div>
   </div>
 </template>
@@ -57,6 +74,7 @@ import {FitAddon} from "@xterm/addon-fit";
 import {ProgressAddon} from "@xterm/addon-progress";
 import {SearchAddon} from '@xterm/addon-search';
 import Keyboard from "@/mobile/keyboard.vue";
+import PortForward from "@/components/PortForward.vue";
 import {useTabsStore, appConfigStore} from "@/store.js";
 import {isMobile} from "@/commons.js";
 import XtermTheme from "@/utils/XtermTheme.ts";
@@ -65,7 +83,7 @@ const SCROLL_SPEED = 12;     // 滚动速度（越小越快）
 
 export default {
   name: "Terminal",
-  components: {Keyboard},
+  components: {Keyboard, PortForward, draggable},
   props: {
     session: {
       type: Object,
@@ -79,12 +97,24 @@ export default {
   },
   data() {
     const tabStore = useTabsStore();
+    const mobileStatus = isMobile();
     return {
       tabStore: tabStore,
       closed: false,
+	  isMenuItemActive:'',
       term: null, termStyle: { bottom: 0, height: '100vh' },
       showKeyboard: true, enableKeyboard: false,
       currenLine: "", showAutocomplete: {show: false, left: '100px', top: '100px'},
+      // 浮动菜单相关
+      menuOpen: true,
+      showPortForwardPanel: false,
+      isMobile: false,
+      menuPosition: { top: 80, right: 10 },
+      initialPosition: { top: 80, right: 10 },
+      isDragging: false,
+      dragStart: { x: 0, y: 0 },
+      // 菜单数组
+      menuItems: [],
       // 端口转发相关
       portForwards: [],
       showPortForward: false,
@@ -99,12 +129,42 @@ export default {
   watch: {
     showKeyboard(){
       this.updateTerminalSize()
+      this.controlMobileKeyboard()
     }
   },
   mounted() {
-    if (isMobile()) { // 仅在移动端上启用虚拟键盘
-      this.enableKeyboard = true
+    const mobileStatus = isMobile();
+    this.isMobile = mobileStatus;
+    
+    // 动态构建菜单数组
+    this.menuItems = [];
+    // 添加端口转发菜单项
+    this.menuItems.push({
+      id: 'port-forward',
+      icon: '🔄',
+      title: 'menu.portForward',
+      action: 'togglePortForward'
+    });
+    
+    // 在移动端添加虚拟键盘菜单项
+    if (mobileStatus) {
+      this.menuItems.push({
+        id: 'virtual-keyboard',
+        icon: '⌨️',
+        title: 'menu.virtualKeyboard',
+        action: 'toggleVirtualKeyboard'
+      });
+      this.enableKeyboard = true;
     }
+    
+    // 关闭按钮永远在最后面
+    this.menuItems.push({
+      id: 'close',
+      icon: '✕',
+      title: 'menu.close',
+      action: 'toggleMenu'
+    });
+    
     this.connect().then(() => {
       this.tabStore.connectSuccess(this.sessionId);
       this.$bus.on("ssh_close_" + this.sessionId, () => {
@@ -114,6 +174,8 @@ export default {
       this.$bus.on('change-theme', () => {
         this.updateTerminalTheme();
       });
+      // 初始化移动端软键盘控制
+      this.controlMobileKeyboard();
     }).catch(err => {
       this.disconnect();
       this.$notify({
@@ -140,7 +202,7 @@ export default {
       connectConfig.sessionId = this.session.sessionId
       // 添加终端类型设置，确保支持颜色
       connectConfig.terminalType = 'xterm-256color'
-      let fontSize = isMobile() ? 12 : 14
+      let fontSize = this.isMobile ? 12 : 14
       // 获取终端主题
       const configStore = appConfigStore();
       const terminalTheme = XtermTheme.getTheme(configStore.terminalTheme) || XtermTheme.getTheme('OneDark');
@@ -155,7 +217,7 @@ export default {
           width: 5,
         },
         cursorStyle: 'bar',
-		cursorWidth: 6,             // 当cursorStyle为bar时的宽度
+        cursorWidth: 6,             // 当cursorStyle为bar时的宽度
         cursorInactiveStyle: 'bar',
         theme: terminalTheme,
         linkHandler: {}, // 暂不支持
@@ -387,20 +449,26 @@ export default {
       }
     },
     handleForwardSuccess(data) {
+      console.log('Terminal handleForwardSuccess data:', data);
+      const localHost = data.localHost || data.local_host || '127.0.0.1';
+      const localPort = data.localPort || data.local_port || 0;
+      const remoteHost = data.remoteHost || data.remote_host || '';
+      const remotePort = data.remotePort || data.remote_port || 0;
+      
       const forward = {
         id: 'pf_' + Math.random().toString(36).substring(2),
         sessionId: this.sessionId,
-        channel_id: data.channelId,
-        local_host: data.localHost,
-        local_port: data.localPort,
-        remote_host: data.remoteHost,
-        remote_port: data.remotePort,
+        channel_id: data.channelId || data.channel_id,
+        local_host: localHost,
+        local_port: localPort,
+        remote_host: remoteHost,
+        remote_port: remotePort,
         state: 'active'
       };
       this.portForwards.push(forward);
       this.tabStore.addPortForward(forward);
       console.log('After calling tabStore.addPortForward');
-      this.term.write(`\r\n[端口转发已启动: ${data.localHost}:${data.localPort} -> ${data.remoteHost}:${data.remotePort}]\r\n`);
+      this.term.write(`\r\n[端口转发已启动: ${localHost}:${localPort} -> ${remoteHost}:${remotePort}]\r\n`);
     },
     handleForwardClosed(data) {
       console.log('handleForwardClosed called with data:', data);
@@ -641,6 +709,7 @@ export default {
      */
     toggleMenu() {
       this.menuOpen = !this.menuOpen;
+	  this.isMenuItemActive = '';
     },
 
     /**
@@ -648,7 +717,7 @@ export default {
      */
     togglePortForward() {
       this.showPortForwardPanel = !this.showPortForwardPanel;
-      this.menuOpen = false;
+      // 保持菜单打开状态
     },
 
     /**
@@ -656,7 +725,97 @@ export default {
      */
     toggleVirtualKeyboard() {
       this.showKeyboard = !this.showKeyboard;
-      this.menuOpen = false;
+      // 保持菜单打开状态
+    },
+
+    /**
+     * 开始拖拽
+     */
+    startDrag(event) {
+      // 只有点击菜单头部才允许拖拽
+      if (event.target.closest('.menu-header')) {
+        this.isDragging = true;
+        this.dragStart.x = event.clientX;
+        this.dragStart.y = event.clientY;
+        // 记录初始位置
+        this.initialPosition = { ...this.menuPosition };
+        
+        // 添加全局鼠标移动和释放事件
+        document.addEventListener('mousemove', this.onDrag);
+        document.addEventListener('mouseup', this.stopDrag);
+        
+        event.preventDefault();
+      }
+    },
+
+    /**
+     * 拖拽中
+     */
+    onDrag(event) {
+      if (this.isDragging) {
+        const deltaX = event.clientX - this.dragStart.x;
+        const deltaY = event.clientY - this.dragStart.y;
+        
+        // 限制在可视区域内
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const menuWidth = 200; // 最大宽度
+        const menuHeight = 300; // 估计高度
+        
+        const newRight = this.initialPosition.right - deltaX;
+        const newTop = this.initialPosition.top + deltaY;
+        
+        this.menuPosition.right = Math.max(10, Math.min(newRight, viewportWidth - menuWidth - 10));
+        this.menuPosition.top = Math.max(10, Math.min(newTop, viewportHeight - menuHeight - 10));
+        
+        event.preventDefault();
+      }
+    },
+
+    /**
+     * 停止拖拽
+     */
+    stopDrag() {
+      if (this.isDragging) {
+        this.isDragging = false;
+        // 移除全局鼠标移动和释放事件
+        document.removeEventListener('mousemove', this.onDrag);
+        document.removeEventListener('mouseup', this.stopDrag);
+      }
+    },
+
+
+    /**
+     * 处理菜单操作
+     */
+    handleMenuAction(item) {
+	  var action=item.action;
+	  this.isMenuItemActive = item.id;
+      // 先执行菜单项的操作
+      if (this[action]) {
+        this[action]();
+      }
+    },
+
+    /**
+     * 控制移动端软键盘
+     */
+    controlMobileKeyboard() {
+      if (!this.isMobile) return;
+      
+      const termElement = this.term.element;
+      if (!termElement) return;
+      
+      if (this.showKeyboard) {
+        // 启用虚拟键盘时，禁用移动端软键盘
+        termElement.setAttribute('readonly', 'readonly');
+        termElement.setAttribute('autocomplete', 'off');
+        termElement.setAttribute('autocorrect', 'off');
+        termElement.setAttribute('autocapitalize', 'off');
+      } else {
+        // 禁用虚拟键盘时，启用移动端软键盘
+        termElement.removeAttribute('readonly');
+      }
     },
 
     /**
@@ -677,6 +836,7 @@ export default {
   display: flex;
   flex-direction: column;
   height: calc(100vh - 70px);
+  position: relative;
 }
 
 .show-autocomplete {
@@ -701,57 +861,198 @@ export default {
   }
 }
 
+/* 浮动菜单栏 */
+.floating-menu {
+  position: fixed;
+  z-index: 100;
+  overflow: hidden;
+  min-width: 30px;
+  transition: all 0.3s ease;
+  cursor: move;
+
+  /* 右侧菜单样式 */
+  &.right-menu {
+    right: 20px;
+    left: auto;
+
+    .menu-content {
+      flex-direction: row-reverse;
+
+      .menu-items {
+        border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+        border-radius: 0 4px 4px 0;
+      }
+
+      .menu-tab-content {
+        border-radius: 4px 0 0 4px;
+      }
+
+      .menu-item {
+        &:hover::after {
+          left: auto;
+          right: 100%;
+          margin-left: 0;
+          margin-right: 10px;
+        }
+      }
+    }
+  }
+
+  .menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 5px;border-radius:5px;
+    border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+    background: var(--bg-color-body, rgba(0, 0, 0, 0.9));
+    
+
+    .menu-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-color, white);
+      cursor: pointer;
+      border-radius: 4px;
+      transition: background-color 0.3s;
+      padding: 5px;
+
+      .menu-icon {
+        font-size: 18px;
+        transition: none; /* 图标保持不变 */
+      }
+
+      &:hover {
+        background: var(--hover-color, rgba(255, 255, 255, 0.1));
+      }
+    }
+
+    .menu-title {
+      margin-left: 10px;
+      color: var(--text-color, white);
+      font-size: 14px;
+      font-weight: bold;
+    }
+  }
+
+  .menu-content {
+    display: flex;
+    align-items: flex-start;
+    background: var(--bg-color-body, rgba(0, 0, 0, 0.9));
+
+    /* 左侧菜单图标 */
+    .menu-items {
+      width: 30px;
+      border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+      border-right: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      border-radius: 4px 0 0 4px;
+
+      .menu-item {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding:5px 0;
+        color: var(--text-color, white);
+        cursor: pointer;
+        font-size: 14px;
+        transition: all 0.3s;
+        position: relative;
+        width: 100%;
+		border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+
+        .item-icon {
+          font-size: 14px;
+          text-align: center;
+        }
+
+        &:hover {
+          background: var(--hover-color, rgba(255, 255, 255, 0.1));
+        }
+
+        &.active {
+          background: var(--hover-color, rgba(255, 255, 255, 0.2));
+          border-left: 3px solid var(--primary-color, #007bff);
+        }
+
+        &.close-item {
+          margin-top: auto;
+          &:hover {
+            background: rgba(255, 0, 0, 0.2);
+          }
+        }
+
+        /* 鼠标悬停显示名称 */
+        &:hover::after {
+          content: attr(data-title);
+          position: absolute;
+          left: 100%;
+          top: 50%;
+          transform: translateY(-50%);
+          background: var(--bg-color-body, rgba(0, 0, 0, 0.9));
+          color: var(--text-color, white);
+          padding: 5px 10px;
+          border-radius: 4px;
+          font-size: 12px;
+          white-space: nowrap;
+          z-index: 101;
+          margin-left: 10px;
+          border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+        }
+      }
+    }
+
+    /* 右侧选项卡内容 */
+    .menu-tab-content {
+      flex: 1;
+      min-width: 300px;
+      max-width: 400px;
+      max-height: 400px;
+      overflow-y: auto;
+      border: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+      border-radius: 0 4px 4px 0;
+    }
+  }
+
+  /* 关闭状态 - 仅显示图标 */
+  &:not(.menu-open) {
+    min-width: 30px;
+    width: 30px;
+  }
+}
+
+/* 打开状态 */
+.floating-menu.menu-open {
+  min-width: 10px;
+}
+
+
+/* 虚拟键盘 */
 .footer-keyboard {
   height: 330px;
-  background: #222;
+  background: var(--bg-color-body, #222);
   flex-shrink: 0;
   transition: max-height 0.3s ease;
   overflow: hidden;
+  border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
 }
+
+/* 快捷键盘 */
+.footer-shortcut-keyboard {
+  height: 100px;
+  background: var(--bg-color-body, #222);
+  flex-shrink: 0;
+  transition: max-height 0.3s ease;
+  overflow: hidden;
+  border-top: 1px solid var(--border-color, rgba(255, 255, 255, 0.1));
+}
+
 .footer-keyboard.hide {
   max-height: 0;
   height: 0;
   padding: 0;
 }
-
-.port-forward {
-  position: fixed;
-  top: 50px;
-  right: 0;
-  width: 100px;
-  height: 20px;
-  z-index: 10;
-}
-.port-forward-panel {
-  border-top: 1px solid #ddd;
-  padding: 8px;
-  background: #f5f5f5;
-
-  .panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 8px;
-    font-weight: bold;
-    font-size: 14px;
-  }
-
-  .forward-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 4px 8px;
-    background: #fff;
-    border-radius: 4px;
-    margin-bottom: 4px;
-    font-size: 13px;
-  }
-}
-
-.port-forward-empty {
-  border-top: 1px solid #ddd;
-  padding: 8px;
-  text-align: center;
-  background: #f5f5f5;
-}
+.menu-items .menu-header{padding:0;border:none;}
 </style>
