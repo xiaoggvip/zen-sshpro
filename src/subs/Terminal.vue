@@ -12,7 +12,7 @@
     </div>
 
     <!-- TODO 端口转发面板  暂不支持 -->
-    <div v-if="false" class="port-forward">
+    <div class="port-forward">
       <div v-if="portForwards.length > 0" class="port-forward-panel">
         <div class="panel-header">
           <span>端口转发</span>
@@ -24,7 +24,7 @@
         </div>
       </div>
       <div v-else class="port-forward-empty">
-        <el-button size="small" @click="showPortForwardDialog" v-if="!closed">添加端口转发</el-button>
+        <el-button size="small" @click="showPortForwardDialog" v-if="!closed">端口转发</el-button>
       </div>
 
       <!-- 端口转发对话框 -->
@@ -373,7 +373,7 @@ export default {
         if (forwards && forwards.length > 0) {
           this.portForwards = forwards.map((f, idx) => ({
             id: 'pf_' + idx,
-            session_id: this.sessionId,
+            sessionId: this.sessionId,
             channel_id: f.channel_id,
             local_host: f.local_host,
             local_port: f.local_port,
@@ -389,20 +389,23 @@ export default {
     handleForwardSuccess(data) {
       const forward = {
         id: 'pf_' + Math.random().toString(36).substring(2),
-        session_id: this.sessionId,
-        channel_id: data.channel_id,
-        local_host: data.local_host,
-        local_port: data.local_port,
-        remote_host: data.remote_host,
-        remote_port: data.remote_port,
+        sessionId: this.sessionId,
+        channel_id: data.channelId,
+        local_host: data.localHost,
+        local_port: data.localPort,
+        remote_host: data.remoteHost,
+        remote_port: data.remotePort,
         state: 'active'
       };
       this.portForwards.push(forward);
       this.tabStore.addPortForward(forward);
-      this.term.write(`\r\n[端口转发已启动: ${data.local_host}:${data.local_port} -> ${data.remote_host}:${data.remote_port}]\r\n`);
+      console.log('After calling tabStore.addPortForward');
+      this.term.write(`\r\n[端口转发已启动: ${data.localHost}:${data.localPort} -> ${data.remoteHost}:${data.remotePort}]\r\n`);
     },
     handleForwardClosed(data) {
-      const idx = this.portForwards.findIndex(f => f.channel_id === data.channel_id);
+      console.log('handleForwardClosed called with data:', data);
+      const channelId = data.channel_id || data.channelId;
+      const idx = this.portForwards.findIndex(f => f.channel_id === channelId);
       if (idx >= 0) {
         const pf = this.portForwards[idx];
         this.portForwards.splice(idx, 1);
@@ -422,7 +425,7 @@ export default {
         return;
       }
       try {
-        await invoke('ssh_port_forward', {
+        const result = await invoke('ssh_port_forward', {
           sessionId: this.sessionId,
           localHost: this.forwardConfig.local_host,
           localPort: this.forwardConfig.local_port,
@@ -430,6 +433,8 @@ export default {
           remotePort: this.forwardConfig.remote_port,
         });
         this.showPortForward = false;
+        // 手动调用 handleForwardSuccess 方法，因为后端没有触发 forwardSuccess 事件
+        this.handleForwardSuccess(result);
         this.$message.success('端口转发创建成功');
       } catch (e) {
         this.$message.error('创建端口转发失败: ' + e);
@@ -632,6 +637,29 @@ export default {
 
     
     /**
+     * 切换浮动菜单
+     */
+    toggleMenu() {
+      this.menuOpen = !this.menuOpen;
+    },
+
+    /**
+     * 切换端口转发面板
+     */
+    togglePortForward() {
+      this.showPortForwardPanel = !this.showPortForwardPanel;
+      this.menuOpen = false;
+    },
+
+    /**
+     * 切换虚拟键盘
+     */
+    toggleVirtualKeyboard() {
+      this.showKeyboard = !this.showKeyboard;
+      this.menuOpen = false;
+    },
+
+    /**
      * 更新终端主题
      */
     updateTerminalTheme() {
@@ -688,11 +716,10 @@ export default {
 
 .port-forward {
   position: fixed;
-  top: 0;
+  top: 50px;
   right: 0;
   width: 100px;
   height: 20px;
-  display: none;
   z-index: 10;
 }
 .port-forward-panel {

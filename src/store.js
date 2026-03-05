@@ -269,16 +269,17 @@ export const useTabsStore = defineStore('counter', {
         },
         // 端口转发管理
         addPortForward(forward) {
-            this.portForwards.push({
+            const newForward = {
                 id: 'pf_' + Math.random().toString(36).substring(2),
-                session_id: forward.session_id,
+                sessionId: forward.sessionId,
                 channel_id: forward.channel_id,
                 local_host: forward.local_host,
                 local_port: forward.local_port,
                 remote_host: forward.remote_host,
                 remote_port: forward.remote_port,
                 state: 'active'
-            });
+            };
+            this.portForwards.push(newForward);
         },
         removePortForward(id) {
             this.portForwards = this.portForwards.filter(item => item.id !== id);
