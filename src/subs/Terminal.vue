@@ -145,7 +145,7 @@ export default {
       const configStore = appConfigStore();
       const terminalTheme = XtermTheme.getTheme(configStore.terminalTheme) || XtermTheme.getTheme('OneDark');
       
-      // 初始化 Terminal
+      // 初始化 Terminal https://blog.csdn.net/gitblog_00227/article/details/152856211
       this.term = new Terminal({
         cursorBlink: true,
         fontSize: fontSize,
@@ -155,6 +155,7 @@ export default {
           width: 5,
         },
         cursorStyle: 'bar',
+		cursorWidth: 6,             // 当cursorStyle为bar时的宽度
         cursorInactiveStyle: 'bar',
         theme: terminalTheme,
         linkHandler: {}, // 暂不支持
@@ -162,7 +163,7 @@ export default {
         allowTransparency: false,
         convertEol: true,
         // 优化渲染性能
-        rendererType: 'canvas',
+        rendererType: 'webgl',
         // 启用ANSI颜色
         minimumContrastRatio: 1,
         // 启用完整的颜色支持
