@@ -15,6 +15,7 @@ const i18n = createI18n({
     }
 })
 app.use(i18n)
+app.config.globalProperties.$i18n = i18n
 
 import ElementPlus from 'element-plus'
 import 'element-plus/dist/index.css'
