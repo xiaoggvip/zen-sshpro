@@ -11,6 +11,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 
 [profile.dev]
 opt-level = 1
+incremental = true # 以较小的步骤编译您的二进制文件。
 
 [profile.dev.package."*"]
 opt-level = 3
@@ -56,3 +57,13 @@ chrono = "0.4"
 
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = "2"
+# 移动端特定依赖
+[target.'cfg(mobile)'.dependencies]
+# 移动端可能需要的依赖
+
+[profile.release]
+incremental = true # 以较小的步骤编译您的二进制文件。
+codegen-units = 1 # 允许 LLVM 执行更好的优化。
+opt-level = "s" # 优先考虑小的二进制文件大小。如果您更喜欢速度，请使用 `3`。
+panic = "abort" # 通过禁用 panic 处理程序来提高性能。
+strip = true # 确保移除调试符号。

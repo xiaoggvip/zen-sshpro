@@ -43,8 +43,11 @@
           <span v-else>{{ $t('setting.gistsLastSyncNo') }}</span>
         </div>
         <div style="display: block;margin-left: 20px;">
-          <el-button :loading="syncConfigLoading" size="default" type="primary" @click="syncConfig">
-            {{ $t('setting.syncNow') }}
+          <el-button :loading="syncConfigLoading" size="default" type="primary" @click="syncToCloud" style="margin-right: 10px;">
+            {{ $t('setting.syncToCloud') }}
+          </el-button>
+          <el-button :loading="syncConfigLoading" size="default" @click="syncFromCloud">
+            {{ $t('setting.syncFromCloud') }}
           </el-button>
         </div>
       </el-form-item>
@@ -67,8 +70,11 @@
           <span v-else>{{ $t('setting.gistsLastSyncNo') }}</span>
         </div>
         <div style="display: block;margin-left: 20px;">
-          <el-button :loading="syncConfigLoading" size="default" type="primary" @click="syncConfig">
-            {{ $t('setting.syncNow') }}
+          <el-button :loading="syncConfigLoading" size="default" type="primary" @click="syncToCloud" style="margin-right: 10px;">
+            {{ $t('setting.syncToCloud') }}
+          </el-button>
+          <el-button :loading="syncConfigLoading" size="default" @click="syncFromCloud">
+            {{ $t('setting.syncFromCloud') }}
           </el-button>
         </div>
       </el-form-item>
@@ -170,30 +176,28 @@ export default {
         })
       }).catch(() => {})
     },
-    async syncConfig() {
+    async syncToCloud() {
       this.save()
       if (this.setting.syncType === 0) {
         return;
       }
       this.syncConfigLoading = true
-      if (this.setting.syncType === 1 || this.setting.syncType === 2) {
-        if (this.setting.gistsFileId) {
-          // 先尝试加载最后配置
-          try {
-            await this.setting.loadByCloud();
-          }catch (error) {
-            console.error(error);
-          }
-        }
-      } else if (this.setting.syncType === 3) {
-        // WebDAV 同步
-        try {
-          await this.setting.loadByCloud();
-        }catch (error) {
-          console.error(error);
-        }
-      }
       this.setting.syncToCloud().then(() => {
+        this.notify({message: this.$t('main.syncSuccess'), type: "success"})
+        this.settingForm = Object.assign({}, this.setting.$state)
+      }).catch(err => {
+        this.notify({message: err, type: "error"})
+      }).finally(() => {
+        this.syncConfigLoading = false
+      })
+    },
+    async syncFromCloud() {
+      this.save()
+      if (this.setting.syncType === 0) {
+        return;
+      }
+      this.syncConfigLoading = true
+      this.setting.loadByCloud().then(() => {
         this.notify({message: this.$t('main.syncSuccess'), type: "success"})
         this.settingForm = Object.assign({}, this.setting.$state)
       }).catch(err => {

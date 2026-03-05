@@ -260,6 +260,37 @@ export default {
       window.visualViewport.addEventListener('resize', () => {
         this.updateTerminalSize()
       });
+ 
+	  // 监听复制事件，自定义复制内容
+	this.term.onSelectionChange(() => {
+	  const selectedText = this.term.getSelection();
+	  if (selectedText) {
+		// 自定义处理复制内容
+		const processedText = selectedText.replace(/\n/g, '\r\n');
+		// 将处理后的文本写入剪贴板
+		//navigator.clipboard.writeText(processedText);
+		
+		writeText(processedText).then(() => {
+              this.$notify({
+                type: 'success',
+                message: '已复制到剪贴板',
+                duration: 1500
+              });
+              // 取消选中
+              this.term.clearSelection();
+            }).catch(err => {
+              this.$notify({
+                type: 'error',
+                message: '复制到剪贴板失败：' + err,
+                duration: 2000
+              });
+            });
+		
+		
+	  }
+	});
+	  
+	  
       this.term.onKey(({key, domEvent}) => {
         this.handleAutocomplete(key)
       })
@@ -428,8 +459,6 @@ export default {
       doc.addEventListener('mouseup', this.onTouchEnd, { passive: false })
       // 添加右键菜单事件
       doc.addEventListener('contextmenu', this.onContextMenu, { passive: false })
-      // 添加键盘事件
-      doc.addEventListener('keydown', this.onKeyDown, { passive: false })
       window.term = this.term
     },
 
@@ -446,8 +475,6 @@ export default {
       doc.removeEventListener('mouseup', this.onTouchEnd)
       // 移除右键菜单事件
       doc.removeEventListener('contextmenu', this.onContextMenu)
-      // 移除键盘事件
-      doc.removeEventListener('keydown', this.onKeyDown)
     },
     fun_clientXY(event, name) {
       if (event[name]) {
@@ -594,40 +621,14 @@ export default {
       // 执行粘贴操作
       navigator.clipboard.readText().then(text => {
         if (text) {
-          this.term.write(text);
+          this.writeCode(text);
         }
       }).catch(err => {
         console.error('粘贴失败:', err);
       });
     },
     
-    /**
-     * 处理键盘事件
-     */
-    onKeyDown(event) {
-      // 处理 Ctrl+C 复制操作
-      if (event.ctrlKey && event.key === 'c') {
-        const selectionText = this.term.getSelection();
-        if (selectionText) {
-          event.preventDefault();
-          writeText(selectionText).then(() => {
-            this.$notify({
-              type: 'success',
-              message: '已复制到剪贴板',
-              duration: 1500
-            });
-            // 取消选中
-            this.term.clearSelection();
-          }).catch(err => {
-            this.$notify({
-              type: 'error',
-              message: '复制到剪贴板失败：' + err,
-              duration: 2000
-            });
-          });
-        }
-      }
-    },
+
     
     /**
      * 更新终端主题
