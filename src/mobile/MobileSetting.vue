@@ -2,7 +2,7 @@
   <div class="content" style="text-align: center;">
     <setting-form />
 
-    <footer class="mobile-footer">Copyright © 2026, by <a @click="showAbout">KisChang</a></footer>
+    <footer class="mobile-footer">Copyright © 2026, by <a @click="showAbout">xiaogg</a></footer>
   </div>
 </template>
 
