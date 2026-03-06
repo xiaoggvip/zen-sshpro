@@ -8,6 +8,12 @@
       </div>
       <div class="editor-actions">
         <el-button 
+          size="small" 
+          @click.stop="$emit('close')"
+        >
+          {{ $t('fileEditor.close') }}
+        </el-button>
+        <el-button 
           v-if="hasUnsavedChanges" 
           type="primary" 
           size="small" 
@@ -36,12 +42,6 @@
           :inactive-text="$t('fileEditor.edit')"
           style="margin-left: 8px;"
         />
-        <el-button 
-          size="small" 
-          @click.stop="$emit('close')"
-        >
-          {{ $t('fileEditor.close') }}
-        </el-button>
       </div>
     </div>
     

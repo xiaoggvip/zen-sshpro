@@ -686,7 +686,7 @@ export default {
   }
   
   .modified {
-    min-width: 120px;
+    min-width: 60px;
   }
   
   .permissions {
