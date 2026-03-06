@@ -49,13 +49,8 @@
       </div>
     </div>
 
-    <!-- 虚拟键盘 -->
-    <div v-if="enableKeyboard" class="footer-keyboard" v-show="showKeyboard">
-      <keyboard @press="pressKeyboard" @click.stop="()=>{}"/>
-    </div>
-
     <!-- 移动端软键盘上方的快捷键盘 -->
-    <div v-if="enableKeyboard && !showKeyboard" class="footer-shortcut-keyboard">
+    <div v-if="enableKeyboard" class="footer-shortcut-keyboard" v-show="showKeyboard" :style="shortcutKeyboardStyle">
       <keyboard @press="pressKeyboard" @click.stop="()=>{}" :isShortcut="true"/>
     </div>
 
@@ -123,13 +118,22 @@ export default {
         local_port: 0,
         remote_host: '',
         remote_port: 22,
+      },
+      // 系统软键盘高度
+      keyboardHeight: 0,
+      // 快捷键盘样式
+      shortcutKeyboardStyle: {
+        position: 'fixed',
+        bottom: '0',
+        left: '0',
+        right: '0',
+        zIndex: '1000'
       }
     }
   },
   watch: {
     showKeyboard(){
       this.updateTerminalSize()
-      this.controlMobileKeyboard()
     }
   },
   mounted() {
@@ -155,6 +159,8 @@ export default {
         action: 'toggleVirtualKeyboard'
       });
       this.enableKeyboard = true;
+      // 监听系统软键盘事件
+      this.setupKeyboardListeners();
     }
     
     // 关闭按钮永远在最后面
@@ -174,8 +180,6 @@ export default {
       this.$bus.on('change-theme', () => {
         this.updateTerminalTheme();
       });
-      // 初始化移动端软键盘控制
-      this.controlMobileKeyboard();
     }).catch(err => {
       this.disconnect();
       this.$notify({
@@ -184,10 +188,134 @@ export default {
       });
     });
   },
+  
   beforeUnmount() {
     this.disconnect();
+    // 移除系统软键盘事件监听器
+    if (this.isMobile) {
+      window.removeEventListener('resize', this.handleResize);
+      if (window.visualViewport) {
+        window.visualViewport.removeEventListener('resize', this.handleVisualViewportResize);
+      }
+      window.removeEventListener('focusin', this.handleFocusIn);
+      window.removeEventListener('focusout', this.handleFocusOut);
+    }
   },
   methods: {
+    /**
+     * 设置系统软键盘事件监听器
+     */
+    setupKeyboardListeners() {
+      // 监听 resize 事件
+      window.addEventListener('resize', this.handleResize);
+      // 监听 visualViewport 变化事件（更可靠的软键盘检测）
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', this.handleVisualViewportResize);
+      }
+      // 监听 focusin 和 focusout 事件
+      window.addEventListener('focusin', this.handleFocusIn);
+      window.addEventListener('focusout', this.handleFocusOut);
+    },
+    
+    /**
+     * 处理 resize 事件
+     */
+    handleResize() {
+      if (!this.isMobile || !this.showKeyboard) return;
+      this.updateShortcutKeyboardPosition();
+    },
+    
+    /**
+     * 处理 visualViewport 变化事件
+     */
+    handleVisualViewportResize() {
+      if (!this.isMobile || !this.showKeyboard) return;
+      this.updateShortcutKeyboardPosition();
+    },
+    
+    /**
+     * 处理 focusin 事件
+     */
+    handleFocusIn() {
+      if (!this.isMobile || !this.showKeyboard) return;
+      // 延迟计算，确保软键盘完全弹出
+      setTimeout(() => {
+        this.updateShortcutKeyboardPosition();
+      }, 100);
+    },
+    
+    /**
+     * 处理 focusout 事件
+     */
+    handleFocusOut() {
+      if (!this.isMobile || !this.showKeyboard) return;
+      // 延迟计算，确保软键盘完全收起
+      setTimeout(() => {
+        this.updateShortcutKeyboardPosition();
+      }, 100);
+    },
+    
+    /**
+     * 更新快捷键盘位置
+     */
+    updateShortcutKeyboardPosition() {
+      console.log('更新快捷键盘位置:', { isMobile: this.isMobile, showKeyboard: this.showKeyboard });
+      
+      if (!this.isMobile || !this.showKeyboard) {
+        // 如果不是移动端或快捷键盘未显示，确保样式重置
+        this.shortcutKeyboardStyle = {
+          position: 'fixed',
+          bottom: '0',
+          left: '0',
+          right: '0',
+          zIndex: '1000'
+        };
+        console.log('快捷键盘样式重置:', this.shortcutKeyboardStyle);
+        return;
+      }
+      
+      try {
+        // 使用更可靠的方法计算软键盘高度
+        const windowHeight = window.innerHeight;
+        const visualViewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        const keyboardHeight = windowHeight - visualViewportHeight;
+        
+        console.log('软键盘高度计算:', { windowHeight, visualViewportHeight, keyboardHeight });
+        
+        if (keyboardHeight > 100) { // 确保是软键盘弹出，而不是其他 resize
+          // 软键盘弹出时，将快捷键盘放在软键盘上方
+          this.shortcutKeyboardStyle = {
+            position: 'fixed',
+            bottom: keyboardHeight + 'px',
+            left: '0',
+            right: '0',
+            zIndex: '1000'
+          };
+          console.log('软键盘弹出，快捷键盘位置:', this.shortcutKeyboardStyle);
+        } else {
+          // 软键盘收起时，将快捷键盘放在底部
+          this.shortcutKeyboardStyle = {
+            position: 'fixed',
+            bottom: '0',
+            left: '0',
+            right: '0',
+            zIndex: '1000'
+          };
+          console.log('软键盘收起，快捷键盘位置:', this.shortcutKeyboardStyle);
+        }
+      } catch (error) {
+        // 防止计算出错导致快捷键盘消失
+        console.error('更新快捷键盘位置失败:', error);
+        this.shortcutKeyboardStyle = {
+          position: 'fixed',
+          bottom: '0',
+          left: '0',
+          right: '0',
+          zIndex: '1000'
+        };
+        console.log('出错后快捷键盘样式:', this.shortcutKeyboardStyle);
+      }
+    },
     disconnect() {
       if (this.closed) return;
       this.closed = true;
@@ -416,10 +544,10 @@ export default {
 
     updateTerminalSize() {
       if (!this.term || !this.fitAddon) return
-      const footerHeight = (this.showKeyboard && this.enableKeyboard ? 350 : 0);
+      // 计算底部高度：快捷键盘 100px
+      const footerHeight = this.enableKeyboard && this.showKeyboard ? 100 : 0;
       // Terminal 距离底部
       this.termStyle.bottom = footerHeight + 'px';
-      this.termStyle.height = footerHeight + 'px';
       this.$nextTick(async () => {
         this.term.focus()
         this.fitAddon.fit()
@@ -645,7 +773,13 @@ export default {
         }
       } else {
         // 仅在未触发长按时才触发这个事件
-        this.showKeyboard = !this.showKeyboard
+        this.showKeyboard = !this.showKeyboard;
+        // 更新终端大小
+        this.updateTerminalSize();
+        // 更新快捷键盘位置
+        if (this.showKeyboard) {
+          this.updateShortcutKeyboardPosition();
+        }
       }
     },
     onTouchMove (event) {
@@ -725,6 +859,12 @@ export default {
      */
     toggleVirtualKeyboard() {
       this.showKeyboard = !this.showKeyboard;
+      // 更新终端大小
+      this.updateTerminalSize();
+      // 更新快捷键盘位置
+      if (this.showKeyboard) {
+        this.updateShortcutKeyboardPosition();
+      }
       // 保持菜单打开状态
     },
 
@@ -797,26 +937,6 @@ export default {
       }
     },
 
-    /**
-     * 控制移动端软键盘
-     */
-    controlMobileKeyboard() {
-      if (!this.isMobile) return;
-      
-      const termElement = this.term.element;
-      if (!termElement) return;
-      
-      if (this.showKeyboard) {
-        // 启用虚拟键盘时，禁用移动端软键盘
-        termElement.setAttribute('readonly', 'readonly');
-        termElement.setAttribute('autocomplete', 'off');
-        termElement.setAttribute('autocorrect', 'off');
-        termElement.setAttribute('autocapitalize', 'off');
-      } else {
-        // 禁用虚拟键盘时，启用移动端软键盘
-        termElement.removeAttribute('readonly');
-      }
-    },
 
     /**
      * 更新终端主题
@@ -835,8 +955,20 @@ export default {
 .terminal-container {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 70px);
+  height: 100vh;
   position: relative;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* 确保在移动端能够正确响应软键盘 */
+@media (max-width: 768px) {
+  .terminal-container {
+    height: 100vh;
+  }
+  
+  .my-terminal {
+    flex: 1;
+  }
 }
 
 .show-autocomplete {
