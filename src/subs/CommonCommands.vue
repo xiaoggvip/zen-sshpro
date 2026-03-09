@@ -9,10 +9,10 @@
         📁
       </button>
       <button type="button" @click="expandAll" class="ant-btn" :title="$t('commonCommands.expandAll')">
-        🔼
+      🔽
       </button>
       <button type="button" @click="collapseAll" class="ant-btn" :title="$t('commonCommands.collapseAll')">
-        🔽
+      🔼
       </button>
     </div>
     
