@@ -10,9 +10,10 @@ ZenSSHPro is a powerful SSH terminal tool, modified from the [ZenSSH](https://gi
 - **SFTP File Browser**: Intuitive file browsing and management interface
 - **File Editor**: Built-in code editor with syntax highlighting
 - **Port Forwarding**: Supports local and remote port forwarding
+- **Common Commands**: Supports custom common commands with group management
 - **Multi-language Support**: Built-in Chinese and English interfaces
 - **Theme Switching**: Supports dark and light themes
-- **Cloud Sync**: Supports Gitee, GitHub, and WebDAV for configuration synchronization
+- **Cloud Sync**: Supports Gitee, GitHub, and WebDAV for configuration synchronization (including common commands)
 - **End-to-End Encryption**: Protects your connection configuration security
 - **Cross-platform Support**: Supports Windows, macOS, Linux, and Android
 

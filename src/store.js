@@ -116,6 +116,8 @@ export const appConfigStore = defineStore('AppConf', {
             for (let config of confData.configList) {
                 delete config.isCloud
             }
+            // 包含常用命令
+            confData.commonCommands = this.commonCommands;
             let content = JSON.stringify(confData)
             const that = this;
             //1. 生成密钥
@@ -172,6 +174,10 @@ export const appConfigStore = defineStore('AppConf', {
                 ...localContent,
                 configList: mergedList
             };
+            // 恢复常用命令
+            if (cloudContent.commonCommands) {
+                this.commonCommands = cloudContent.commonCommands;
+            }
             this.gistsLastSync = new Date(loadResult.updatedAt).toLocaleString()
             return true
         },
