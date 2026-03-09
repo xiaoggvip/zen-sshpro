@@ -30,7 +30,7 @@
             :key="item.id"
             class="menu-item"
             :class="{active: item.id==isMenuItemActive}"
-            :data-title="($t(item.title) || item.title)"
+            :title="($t(item.title) || item.title)"
             @click="handleMenuAction(item)"
           >
             <span class="item-icon">{{ item.icon }}</span>
@@ -46,6 +46,9 @@
             @forward-closed="handleForwardClosed"
           />
         </div>
+        <div class="menu-tab-content" v-show="showCommonCommandsPanel">
+          <common-commands :session-id="sessionId" @commandexecuted="onCommandExecuted" />
+        </div>
       </div>
     </div>
 
@@ -55,8 +58,13 @@
     </div>
 
     <div v-if="showAutocomplete.show" class="show-autocomplete" :style="showAutocomplete">
-      <div>ls</div>
-      <div>ls -al</div>
+      <div v-for="command in filteredCommands" :key="command.id" @click="selectCommand(command.command)" class="autocomplete-item">
+        <div class="command-name">{{ command.name }}</div>
+        <div class="command-content">{{ command.command }}</div>
+      </div>
+      <div v-if="filteredCommands.length === 0" class="no-commands">
+        暂无匹配命令
+      </div>
     </div>
   </div>
 </template>
@@ -70,6 +78,7 @@ import {ProgressAddon} from "@xterm/addon-progress";
 import {SearchAddon} from '@xterm/addon-search';
 import Keyboard from "@/mobile/keyboard.vue";
 import PortForward from "@/components/PortForward.vue";
+import CommonCommands from "./CommonCommands.vue";
 import {useTabsStore, appConfigStore} from "@/store.js";
 import {isMobile} from "@/commons.js";
 import XtermTheme from "@/utils/XtermTheme.ts";
@@ -78,7 +87,7 @@ const SCROLL_SPEED = 12;     // 滚动速度（越小越快）
 
 export default {
   name: "Terminal",
-  components: {Keyboard, PortForward},
+  components: {Keyboard, PortForward, CommonCommands},
   props: {
     session: {
       type: Object,
@@ -88,6 +97,35 @@ export default {
   computed: {
     sessionId(){
       return this.session.sessionId;
+    },
+    // 过滤常用命令
+    filteredCommands() {
+      const configStore = appConfigStore();
+      const treeData = configStore.commonCommands?.treeData || [];
+      const commands = [];
+      
+      // 递归收集所有命令
+      const collectCommands = (items) => {
+        items.forEach(item => {
+          if (item.type === 'command') {
+            commands.push(item);
+          } else if (item.type === 'directory' && item.children) {
+            collectCommands(item.children);
+          }
+        });
+      };
+      
+      collectCommands(treeData);
+      
+      // 根据当前输入过滤命令
+      if (this.currenLine) {
+        return commands.filter(command => 
+          command.name.toLowerCase().includes(this.currenLine.toLowerCase()) || 
+          command.command.toLowerCase().includes(this.currenLine.toLowerCase())
+        );
+      }
+      
+      return commands;
     }
   },
   data() {
@@ -103,6 +141,7 @@ export default {
       // 浮动菜单相关
       menuOpen: true,
       showPortForwardPanel: false,
+      showCommonCommandsPanel: false,
       isMobile: false,
       menuPosition: { top: 80, right: 10 },
       initialPosition: { top: 80, right: 10 },
@@ -139,6 +178,14 @@ export default {
       icon: '🔄',
       title: 'menu.portForward',
       action: 'togglePortForward'
+    });
+    
+    // 添加常用命令菜单项
+    this.menuItems.push({
+      id: 'common-commands',
+      icon: '📋',
+      title: '常用命令',
+      action: 'toggleCommonCommands'
     });
     
     // 在移动端添加虚拟键盘菜单项
@@ -375,6 +422,7 @@ export default {
       switch (data) {
         case '\r':
           this.currenLine = '';
+          this.showAutocomplete.show = false;
           break;
 
         case '\x7f':
@@ -384,6 +432,7 @@ export default {
         case '\x03': // Ctrl+C
         case '\x15': // Ctrl+U
           this.currenLine = '';
+          this.showAutocomplete.show = false;
           break;
 
         case '\x17': // Ctrl+W
@@ -400,9 +449,9 @@ export default {
         // 显示 autocomplete
         let pos = this.calcGetCursorScreenPosition()
         if (pos && pos.pageY) {
-          // this.showAutocomplete.show = true
-          // this.showAutocomplete.top = pos.pageY + 'px'
-          // this.showAutocomplete.left = pos.pageX + 'px'
+          this.showAutocomplete.show = true
+          this.showAutocomplete.top = pos.pageY + 'px'
+          this.showAutocomplete.left = pos.pageX + 'px'
         }
       } else {
         this.showAutocomplete.show = false
@@ -714,6 +763,34 @@ export default {
     },
 
     /**
+     * 切换常用命令面板
+     */
+    toggleCommonCommands() {
+      this.showCommonCommandsPanel = !this.showCommonCommandsPanel;
+      // 保持菜单打开状态
+    },
+
+    /**
+     * 命令执行成功回调
+     */
+    onCommandExecuted() {
+      // 将isMenuItemActive设置为空字符串
+      this.isMenuItemActive = '';
+	  this.showCommonCommandsPanel =false;
+    },
+
+    /**
+     * 选择常用命令并执行
+     */
+    selectCommand(command) {
+      this.writeCode(command + '\n');
+      this.term.scrollToBottom();
+      this.term.focus();
+      this.showAutocomplete.show = false;
+      this.currenLine = '';
+    },
+
+    /**
      * 切换虚拟键盘
      */
     toggleVirtualKeyboard() {
@@ -831,12 +908,67 @@ export default {
   display: flex;
   flex-direction: column;
   padding: 2px 0;
-  background: #5995b3;
+  background: var(--panel-bg);
+  border: 1px solid var(--border-color);
   border-radius: 3px;
-  div {
-    padding: 0 2px;
-    border-bottom: 1px solid #DDD;
+  max-height: 200px;
+  overflow-y: auto;
+  z-index: 1000;
+  
+  .autocomplete-item {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: background-color 0.2s;
+    
+    &:hover {
+      background-color: var(--hover-color);
+    }
+    
+    .command-name {
+      font-weight: 500;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    
+    .command-content {
+      font-size: 12px;
+      color: var(--text-color-sub, #999);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-family: 'Courier New', monospace;
+    }
+  }
+  
+  .no-commands {
+    padding: 10px;
+    text-align: center;
+    color: var(--text-color);
+    font-size: 12px;
+  }
+}
 
+/* 响应式设计 */
+@media (max-width: 768px) {
+  .show-autocomplete {
+    max-height: 150px;
+    font-size: 12px;
+    
+    .autocomplete-item {
+      padding: 6px 8px;
+      
+      .command-name {
+        font-size: 12px;
+        margin-bottom: 1px;
+      }
+      
+      .command-content {
+        font-size: 10px;
+      }
+    }
   }
 }
 

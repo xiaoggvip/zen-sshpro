@@ -129,5 +129,25 @@
     "createSuccess": "端口转发创建成功",
     "createFailed": "创建端口转发失败: ",
     "closeFailed": "关闭端口转发失败: "
+  },
+  "commonCommands": {
+    "title": "常用命令",
+    "addCommand": "添加命令",
+    "addDirectory": "添加目录",
+    "expandAll": "全展开",
+    "collapseAll": "全关闭",
+    "noCommands": "暂无常用命令，请添加",
+    "commandName": "命令名称",
+    "commandContent": "命令内容",
+    "selectGroup": "选择分组",
+    "noGroup": "不添加到分组",
+    "addSuccess": "命令添加成功",
+    "editSuccess": "命令编辑成功",
+    "deleteSuccess": "项目删除成功",
+    "directoryAddSuccess": "目录添加成功",
+    "directoryEditSuccess": "目录编辑成功",
+    "pleaseEnterName": "请填写名称",
+    "pleaseEnterCommand": "请填写命令",
+    "confirmDelete": "确定要删除此项目吗？"
   }
 }

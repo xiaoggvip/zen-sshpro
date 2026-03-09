@@ -10,7 +10,8 @@
     "delete": "Delete",
     "disable": "Disable",
     "success": "Success",
-    "reset": "Reset"
+    "reset": "Reset",
+    "name": "Name"
   },
   "main": {
     "host": "Host",
@@ -129,5 +130,25 @@
     "createSuccess": "Port forward created successfully",
     "createFailed": "Failed to create port forward: ",
     "closeFailed": "Failed to close port forward: "
+  },
+  "commonCommands": {
+    "title": "Common Commands",
+    "addCommand": "Add Command",
+    "addDirectory": "Add Directory",
+    "expandAll": "Expand All",
+    "collapseAll": "Collapse All",
+    "noCommands": "No common commands, please add",
+    "commandName": "Command Name",
+    "commandContent": "Command Content",
+    "selectGroup": "Select Group",
+    "noGroup": "No Group",
+    "addSuccess": "Command added successfully",
+    "editSuccess": "Command edited successfully",
+    "deleteSuccess": "Item deleted successfully",
+    "directoryAddSuccess": "Directory added successfully",
+    "directoryEditSuccess": "Directory edited successfully",
+    "pleaseEnterName": "Please enter name",
+    "pleaseEnterCommand": "Please enter command",
+    "confirmDelete": "Are you sure you want to delete this item?"
   }
 }
