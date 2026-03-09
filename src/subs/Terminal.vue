@@ -783,6 +783,15 @@ export default {
      * 选择常用命令并执行
      */
     selectCommand(command) {
+      // 先清除当前输入的内容
+      if (this.currenLine.length > 0) {
+        // 发送退格键清除当前输入
+        for (let i = 0; i < this.currenLine.length; i++) {
+          this.writeCode('\x7f'); // 退格键
+        }
+      }
+      
+      // 写入新命令并执行
       this.writeCode(command + '\n');
       this.term.scrollToBottom();
       this.term.focus();

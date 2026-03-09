@@ -700,6 +700,7 @@ export default {
 
 .form-item {
   margin-bottom: 15px;
+  text-align:left;
 }
 
 .form-item label {
@@ -708,6 +709,7 @@ export default {
   color: var(--text-color-body);
   font-weight: 500;
   font-size: 14px;
+  text-align:left;
 }
 
 .form-item .ant-input {
@@ -729,7 +731,7 @@ export default {
 @media (max-width: 768px) {
   .edit-dialog {
     padding: 15px;
-    width: 95%;
+    width: 60%;
   }
   
   .form-item {
