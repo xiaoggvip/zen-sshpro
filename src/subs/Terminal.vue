@@ -57,13 +57,10 @@
       <keyboard @press="pressKeyboard" @click.stop="()=>{}"/>
     </div>
 
-    <div v-if="showAutocomplete.show" class="show-autocomplete" :style="showAutocomplete">
+    <div v-if="showAutocomplete.show && filteredCommands.length>0" class="show-autocomplete" :style="showAutocomplete">
       <div v-for="command in filteredCommands" :key="command.id" @click="selectCommand(command.command)" class="autocomplete-item">
         <div class="command-name">{{ command.name }}</div>
         <div class="command-content">{{ command.command }}</div>
-      </div>
-      <div v-if="filteredCommands.length === 0" class="no-commands">
-        暂无匹配命令
       </div>
     </div>
   </div>
