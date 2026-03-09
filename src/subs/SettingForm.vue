@@ -112,9 +112,16 @@
             </div>
           </el-form-item>
         </template>
-			<div style="display: inline-block;min-width: 10rem;text-align: center;margin-top: 20px;">
-			  <div class="btn" @click="handleSave">{{ $t('common.submit') }}</div>
-			</div>
+		<div style="display: inline-block;min-width: 10rem;text-align: center;margin-top: 20px;">
+		  <div class="btn" @click="handleSave">{{ $t('common.submit') }}</div>
+		</div>
+      </el-tab-pane>
+      
+      <!-- 常用命令选项卡 -->
+      <el-tab-pane :label="$t('commonCommands.title')" name="common-commands">
+        <div style="height: 500px;">
+          <common-commands />
+        </div>
       </el-tab-pane>
       
     </el-tabs>
@@ -126,9 +133,13 @@
 import {appConfigStore, appRunState, useMngStore} from "@/store.js";
 import {isMobile} from "@/commons.js";
 import {relaunch} from "@tauri-apps/plugin-process"
+import CommonCommands from "./CommonCommands.vue"
 
 export default {
   name: "SettingForm",
+  components: {
+    CommonCommands
+  },
   data() {
     let set = appConfigStore();
     return {

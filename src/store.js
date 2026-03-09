@@ -86,6 +86,11 @@ export const appConfigStore = defineStore('AppConf', {
         // 主题设置
         theme: 'dark', // dark or light
         terminalTheme: 'OneDark',
+        
+        // 常用命令
+        commonCommands: {
+            treeData: []
+        },
     }),
     actions: {
         saveSetting(setting) {
@@ -100,6 +105,9 @@ export const appConfigStore = defineStore('AppConf', {
             this.locale = setting.locale
             this.theme = setting.theme
             this.terminalTheme = setting.terminalTheme
+            if (setting.commonCommands) {
+                this.commonCommands = setting.commonCommands
+            }
         },
         async syncToCloud() {
             //0. 处理需要同步的数据

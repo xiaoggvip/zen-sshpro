@@ -601,6 +601,79 @@ export default {
   }
 }
 
+/* 移动端适配 */
+@media (max-width: 767px) {
+  .file-manager {
+    max-width: 100%;
+    padding: 8px;
+  }
+  
+  .toolbar {
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      button {
+        margin-right: 0;
+        padding: 4px 8px;
+        font-size: 12px;
+        flex: 1;
+        min-width: 60px;
+      }
+    }
+  }
+  
+  .file-item {
+    padding: 8px;
+  }
+  
+  .file-info {
+    gap: 8px;
+    font-size: 10px;
+    .size {
+      min-width: 50px;
+    }
+    .modified {
+      display: none;
+    }
+    .permissions {
+      display: none;
+    }
+  }
+  
+  .file-list {
+    height: calc(100vh - 180px);
+  }
+  
+  .file-editor-container {
+    height: calc(100vh - 180px);
+  }
+}
+
+/* 小屏幕移动端适配 */
+@media (max-width: 480px) {
+  .file-info {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    .size {
+      min-width: auto;
+    }
+  }
+  
+  .toolbar {
+    .actions {
+      button {
+        flex: 1;
+        min-width: 50px;
+        padding: 4px;
+        font-size: 11px;
+      }
+    }
+  }
+}
+
 .file-manager {
   max-width: 900px;
   margin: auto;
@@ -664,12 +737,35 @@ export default {
 
 .file-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   padding: 12px;
   border-bottom: 1px solid #eee;
   cursor: pointer;
+  transition: background-color 0.2s ease;
   &:hover {
-    background: #6a6a6a;
+    background: #f5f5f5;
+  }
+  /* 触摸反馈 */
+  &:active {
+    background: #e0e0e0;
+  }
+}
+
+/* 移动端文件项优化 */
+@media (max-width: 767px) {
+  .file-item {
+    padding: 10px 8px;
+  }
+}
+
+/* 深色主题适配 */
+[data-theme="dark"] .file-item {
+  border-bottom: 1px solid var(--border-color, #333333);
+  &:hover {
+    background: #333333;
+  }
+  &:active {
+    background: #444444;
   }
 }
 
@@ -705,6 +801,9 @@ export default {
   &:hover {
     background: #333333;
   }
+  &:active {
+    background: #444444;
+  }
 }
 
 [data-theme="dark"] .file-info {
@@ -713,11 +812,42 @@ export default {
 
 .icon {
   margin-right: 10px;
+  font-size: 16px;
 }
 
 .name {
   flex: 1;
   word-break: break-all;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-color-body, #333333);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-height: 1.4;
+  max-height: 2.8em;
+}
+
+/* 移动端 filename 优化 */
+@media (max-width: 767px) {
+  .name {
+    font-size: 13px;
+    -webkit-line-clamp: 1;
+    max-height: 1.4em;
+  }
+}
+
+@media (max-width: 480px) {
+  .name {
+    font-size: 12px;
+  }
+}
+
+/* 深色主题适配 */
+[data-theme="dark"] .name {
+  color: var(--text-color-body, #e0e0e0);
 }
 
 .more {
