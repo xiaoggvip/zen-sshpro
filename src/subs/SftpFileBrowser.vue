@@ -637,7 +637,7 @@ export default {
     text-align: center;
     button {
       margin-right: 6px;
-      padding: 6px 12px;
+      padding: 6px;
       border: 1px solid var(--border-color, #e0e0e0);
       border-radius: 4px;
       background-color: var(--bg-color-header, #f8f9fa);
