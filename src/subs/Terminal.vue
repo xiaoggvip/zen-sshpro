@@ -79,6 +79,7 @@ import CommonCommands from "./CommonCommands.vue";
 import {useTabsStore, appConfigStore} from "@/store.js";
 import {isMobile} from "@/commons.js";
 import XtermTheme from "@/utils/XtermTheme.ts";
+import {getCommonCommands, getWindowsCommands, getMacOSCommands} from "@/services/terminalCommands.js";
 const SCROLL_THRESHOLD = 6;  // 最小触发距离
 const SCROLL_SPEED = 12;     // 滚动速度（越小越快）
 
@@ -97,22 +98,29 @@ export default {
     },
     // 过滤常用命令
     filteredCommands() {
+      // 获取通用命令
+      const commonCommands = getCommonCommands();
+      
+      // 获取用户自定义命令
       const configStore = appConfigStore();
       const treeData = configStore.commonCommands?.treeData || [];
-      const commands = [];
+      const customCommands = [];
       
-      // 递归收集所有命令
-      const collectCommands = (items) => {
+      // 递归收集所有自定义命令
+      const collectCustomCommands = (items) => {
         items.forEach(item => {
           if (item.type === 'command') {
-            commands.push(item);
+            customCommands.push(item);
           } else if (item.type === 'directory' && item.children) {
-            collectCommands(item.children);
+            collectCustomCommands(item.children);
           }
         });
       };
       
-      collectCommands(treeData);
+      collectCustomCommands(treeData);
+      
+      // 合并所有命令（只包含通用命令和自定义命令，避免系统特定命令在不同终端中显示）
+      const commands = [...commonCommands, ...customCommands];
       
       // 根据当前输入过滤命令
       if (this.currenLine) {
@@ -250,7 +258,7 @@ export default {
       this.term = new Terminal({
         cursorBlink: true,
         fontSize: fontSize,
-        disableStdin: true, // 禁用标准输入，使用自定义键盘
+        disableStdin: this.isMobile ?true:false, // 禁用标准输入，使用自定义键盘
         fontFamily: 'Consolas, Monaco, "Courier New", monospace',
         overviewRuler: {
           width: 5,
@@ -656,13 +664,42 @@ export default {
       const x = screenCol * cellWidth;
       const y = screenRow * cellHeight;
       const rect = terminalElement.getBoundingClientRect();
+      
+      // 计算最终位置，确保不会超出屏幕边界
+      let pageX = rect.left + x;
+      let pageY = rect.top + y + 20; // 添加20px的偏移量，确保菜单不会覆盖光标
+      
+      // 获取屏幕尺寸
+      const screenWidth = window.innerWidth;
+      const screenHeight = window.innerHeight;
+      
+      // 为自动完成菜单预留空间
+      const menuWidth = 300;
+      const menuHeight = 250;
+      
+      // 调整X坐标，确保菜单不会超出屏幕右侧
+      if (pageX + menuWidth > screenWidth) {
+        pageX = screenWidth - menuWidth - 10;
+      }
+      
+      // 调整Y坐标，确保菜单不会超出屏幕底部
+      if (pageY + menuHeight > screenHeight) {
+        // 如果下方空间不足，尝试显示在光标上方
+        if (pageY - menuHeight > 0) {
+          pageY = pageY - menuHeight;
+        } else {
+          // 如果上方空间也不足，显示在屏幕底部
+          pageY = screenHeight - menuHeight - 10;
+        }
+      }
+      
       return {
         screenRow,
         screenCol,
         x,
         y,
-        pageX: rect.left + x,
-        pageY: rect.top + y,
+        pageX,
+        pageY,
       };
     },
     onTouchEnd (e) {
@@ -813,7 +850,7 @@ export default {
      * @param 是否启用系统软键盘
      */
     toggleSystemKeyboard() {
-      if (this.term && this.term.textarea) {
+      if (this.term && this.term.textarea && this.isMobile) {
         this.term.options.disableStdin = this.showKeyboard;
         this.term.textarea.readOnly = this.showKeyboard;
       }
@@ -914,12 +951,14 @@ export default {
   display: flex;
   flex-direction: column;
   padding: 2px 0;
-  background: var(--panel-bg);
+  background: rgba(30, 30, 30, 0.9);
   border: 1px solid var(--border-color);
-  border-radius: 3px;
-  max-height: 200px;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  max-height: 250px;
   overflow-y: auto;
   z-index: 1000;
+  transition: all 0.3s ease;
   
   .autocomplete-item {
     padding: 8px 10px;
