@@ -291,6 +291,8 @@ export default {
       const searchAddon = new SearchAddon();
       this.term.loadAddon(searchAddon);
       this.term.open(this.$refs.terminal);
+      // 禁用输入后，这样可以直接使用内建的软键盘输入
+      this.term.textarea.readOnly = true
       // 初始化系统软键盘状态
       this.toggleSystemKeyboard();
       // 将event与Terminal建立连接，监听 SSH 事件
@@ -852,7 +854,7 @@ export default {
     toggleSystemKeyboard() {
       if (this.term && this.term.textarea && this.isMobile) {
         this.term.options.disableStdin = this.showKeyboard;
-        this.term.textarea.readOnly = this.showKeyboard;
+        //this.term.textarea.readOnly = this.showKeyboard;
       }
     },
 
