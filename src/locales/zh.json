@@ -1,6 +1,6 @@
 {
   "common": {
-    "hello": "通过SSH建立链接，或通过Sftp直接访问目标机器的文件系统。",
+    "hello": "欢迎使用终端工具.",
     "lang": "国际化",
     "cancel": "取消",
     "submit": "保存配置",
@@ -31,7 +31,7 @@
     "host": "主机",
     "host_placeholder": "主机地址",
     "port": "端口",
-    "port_placeholder": "SSH端口（默认22）",
+    "port_placeholder": "端口（默认22）",
     "username": "用户名",
     "username_placeholder": "用户名",
     "authType": "认证方式",
@@ -52,7 +52,7 @@
     "keepaliveInterval": "保活间隔",
     "name_message": "请输入主机名称",
     "host_message": "请输入主机地址",
-    "port_message": "请输入SSH端口",
+    "port_message": "请输入端口",
     "username_message": "请输入授权账号名",
     "password_message": "请输入密码",
     "confirmDisconnect": "确定关闭会话？",

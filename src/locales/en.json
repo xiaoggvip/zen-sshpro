@@ -1,6 +1,6 @@
 {
   "common": {
-    "hello": "Connect via SSH, or directly connect to your device using FTP to access the file system.",
+    "hello": "Welcome to the terminal tool.",
     "lang": "Language",
     "cancel": "Cancel",
     "submit": "Save Configuration",
@@ -32,7 +32,7 @@
     "host": "Host",
     "host_placeholder": "Host address",
     "port": "Port",
-    "port_placeholder": "SSH port (default 22)",
+    "port_placeholder": "Port (default 22)",
     "username": "Username",
     "username_placeholder": "Username",
     "authType": "Authentication Method",
@@ -53,7 +53,7 @@
     "keepaliveInterval": "Keepalive Interval",
     "name_message": "Please enter the host name",
     "host_message": "Please enter the host address",
-    "port_message": "Please enter the SSH port",
+    "port_message": "Please enter the port",
     "username_message": "Please enter the authorized username",
     "password_message": "Please enter the password",
     "confirmDisconnect": "Confirm disconnect？",
