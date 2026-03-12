@@ -47,6 +47,9 @@
             <el-option label="OneLight" value="OneLight"></el-option>
           </el-select>
         </el-form-item>
+        <el-form-item :label="$t('setting.commandHint')">
+          <el-switch v-model="settingForm.enableCommandHint" :active-text="$t('common.enable')" :inactive-text="$t('common.disable')"></el-switch>
+        </el-form-item>
 			<div style="display: inline-block;min-width: 10rem;text-align: center;margin-top: 20px;">
 			  <div class="btn" @click="handleSave">{{ $t('common.submit') }}</div>
 			</div>

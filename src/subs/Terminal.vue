@@ -189,7 +189,7 @@ export default {
     this.menuItems.push({
       id: 'common-commands',
       icon: '📋',
-      title: '常用命令',
+      title: 'menu.commonCommands',
       action: 'toggleCommonCommands'
     });
     
@@ -249,7 +249,7 @@ export default {
       connectConfig.sessionId = this.session.sessionId
       // 添加终端类型设置，确保支持颜色
       connectConfig.terminalType = 'xterm-256color'
-      let fontSize = this.isMobile ? 12 : 14
+      let fontSize =  14
       // 获取终端主题
       const configStore = appConfigStore();
       const terminalTheme = XtermTheme.getTheme(configStore.terminalTheme) || XtermTheme.getTheme('OneDark');
@@ -258,6 +258,10 @@ export default {
       this.term = new Terminal({
         cursorBlink: true,
         fontSize: fontSize,
+		touchSelection: true,  // 启用触屏优化选择
+		scrollSensitivity: 2,  // 降低滑动灵敏度
+		fastScrollSensitivity: 5,
+
         disableStdin: this.isMobile ?true:false, // 禁用标准输入，使用自定义键盘
         fontFamily: 'Consolas, Monaco, "Courier New", monospace',
         overviewRuler: {
@@ -453,12 +457,16 @@ export default {
       }
 
       if (this.currenLine.length > 0) {
-        // 显示 autocomplete
-        let pos = this.calcGetCursorScreenPosition()
-        if (pos && pos.pageY) {
-          this.showAutocomplete.show = true
-          this.showAutocomplete.top = pos.pageY + 'px'
-          this.showAutocomplete.left = pos.pageX + 'px'
+        // 检查是否启用了命令提示功能
+        const appConfig = appConfigStore();
+        if (appConfig.enableCommandHint) {
+          // 显示 autocomplete
+          let pos = this.calcGetCursorScreenPosition()
+          if (pos && pos.pageY) {
+            this.showAutocomplete.show = true
+            this.showAutocomplete.top = pos.pageY + 'px'
+            this.showAutocomplete.left = pos.pageX + 'px'
+          }
         }
       } else {
         this.showAutocomplete.show = false
@@ -472,7 +480,7 @@ export default {
       this.termStyle.height = footerHeight + 'px';
       this.$nextTick(async () => {
         this.term.focus()
-        this.fitAddon.fit()
+        //this.fitAddon.fit()
         this.term.scrollToBottom()
       })
     },
@@ -653,56 +661,79 @@ export default {
     },
     calcGetCursorScreenPosition() {
       const term = this.term
-      const terminalElement = this.term.element
+      if (!term)return null;
+      
+      const terminalElement = term.element
+      if (!terminalElement)return null;
+      
       const buffer = term.buffer.active;
-      const screenRow = buffer.cursorY - buffer.viewportY;
+      if (!buffer)return null;
+      // 确保 viewportY 是有效的
+      const viewportY = buffer.viewportY || 0;
+      const screenRow = buffer.cursorY - viewportY;
       const screenCol = buffer.cursorX;
-      if (screenRow < 0 || screenRow >= term.rows) {
+      
+      // 宽松的屏幕边界检查，即使光标在屏幕外也尝试计算位置
+      if (screenRow > term.rows) {
+	console.log('光标不在屏幕内',screenRow,term.rows);
         return null; // 光标不在屏幕内
       }
-      const dims = term._core._renderService.dimensions.css;
-      const cellWidth = dims.cell.width;
-      const cellHeight = dims.cell.height;
-      const x = screenCol * cellWidth;
-      const y = screenRow * cellHeight;
-      const rect = terminalElement.getBoundingClientRect();
+      // 对于负的 screenRow，将其限制为 0，确保能够计算出有效的位置
+      const adjustedScreenRow = Math.max(0, screenRow);
       
-      // 计算最终位置，确保不会超出屏幕边界
-      let pageX = rect.left + x;
-      let pageY = rect.top + y + 20; // 添加20px的偏移量，确保菜单不会覆盖光标
-      
-      // 获取屏幕尺寸
-      const screenWidth = window.innerWidth;
-      const screenHeight = window.innerHeight;
-      
-      // 为自动完成菜单预留空间
-      const menuWidth = 300;
-      const menuHeight = 250;
-      
-      // 调整X坐标，确保菜单不会超出屏幕右侧
-      if (pageX + menuWidth > screenWidth) {
-        pageX = screenWidth - menuWidth - 10;
-      }
-      
-      // 调整Y坐标，确保菜单不会超出屏幕底部
-      if (pageY + menuHeight > screenHeight) {
-        // 如果下方空间不足，尝试显示在光标上方
-        if (pageY - menuHeight > 0) {
-          pageY = pageY - menuHeight;
-        } else {
-          // 如果上方空间也不足，显示在屏幕底部
-          pageY = screenHeight - menuHeight - 10;
+      try {
+        const dims = term._core._renderService.dimensions.css;
+        if (!dims || !dims.cell) return null;
+        const cellWidth = dims.cell.width;
+        const cellHeight = dims.cell.height;
+        const x = screenCol * cellWidth;
+        const y = adjustedScreenRow * cellHeight;
+        const rect = terminalElement.getBoundingClientRect();
+        
+        // 计算最终位置，确保不会超出屏幕边界
+        let pageX = rect.left + x;
+        let pageY = rect.top + y + 20; // 添加20px的偏移量，确保菜单不会覆盖光标
+        
+        // 获取屏幕尺寸
+        const screenWidth = window.innerWidth;
+        const screenHeight = window.innerHeight;
+        
+        // 为自动完成菜单预留空间
+        const menuWidth = 300;
+        const menuHeight = 250;
+        
+        // 调整X坐标，确保菜单不会超出屏幕右侧
+        if (pageX + menuWidth > screenWidth) {
+          pageX = screenWidth - menuWidth - 10;
         }
+        // 确保X坐标不会小于0
+        pageX = Math.max(10, pageX);
+        
+        // 调整Y坐标，确保菜单不会超出屏幕底部
+        if (pageY + menuHeight > screenHeight) {
+          // 如果下方空间不足，尝试显示在光标上方
+          if (pageY - menuHeight > 0) {
+            pageY = pageY - menuHeight;
+          } else {
+            // 如果上方空间也不足，显示在屏幕底部
+            pageY = screenHeight - menuHeight - 10;
+          }
+        }
+        // 确保Y坐标不会小于0
+        pageY = Math.max(10, pageY);
+        
+        return {
+          screenRow,
+          screenCol,
+          x,
+          y,
+          pageX,
+          pageY,
+        };
+      } catch (error) {
+        console.error('计算光标位置时出错:', error);
+        return null;
       }
-      
-      return {
-        screenRow,
-        screenCol,
-        x,
-        y,
-        pageX,
-        pageY,
-      };
     },
     onTouchEnd (e) {
       this.enSelect = false

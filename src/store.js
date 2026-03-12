@@ -91,6 +91,9 @@ export const appConfigStore = defineStore('AppConf', {
         commonCommands: {
             treeData: []
         },
+        
+        // 命令提示功能
+        enableCommandHint: false,
     }),
     actions: {
         saveSetting(setting) {
@@ -107,6 +110,9 @@ export const appConfigStore = defineStore('AppConf', {
             this.terminalTheme = setting.terminalTheme
             if (setting.commonCommands) {
                 this.commonCommands = setting.commonCommands
+            }
+            if (setting.enableCommandHint !== undefined) {
+                this.enableCommandHint = setting.enableCommandHint
             }
         },
         async syncToCloud() {

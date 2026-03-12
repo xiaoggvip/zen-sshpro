@@ -9,6 +9,7 @@
     "update": "Update",
     "delete": "Delete",
     "disable": "Disable",
+    "enable": "Enable",
     "success": "Success",
     "reset": "Reset",
     "name": "Name"
@@ -100,13 +101,15 @@
     "theme": "Theme",
     "dark": "Dark",
     "light": "Light",
-    "terminalTheme": "Terminal Theme"
+    "terminalTheme": "Terminal Theme",
+    "commandHint": "Command Hint"
   },
   "menu": {
     "open": "Menu",
     "close": "Close",
     "portForward": "Port Forward",
-    "virtualKeyboard": "Virtual Keyboard"
+    "virtualKeyboard": "Virtual Keyboard",
+    "commonCommands": "Common Commands"
   },
   "app": {
     "checkUpdate": "Check for Updates",
