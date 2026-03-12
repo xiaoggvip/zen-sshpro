@@ -15,6 +15,8 @@
           <el-icon v-if="item.state === 1" color="#67C23A"><Link /></el-icon>
           <el-icon v-if="item.state === 2" color="#F40"><CircleCloseFilled/></el-icon>
         </template>
+        <el-icon v-else-if="item.type === 'welcome'" color="#409EFF"><HomeFilled /></el-icon>
+        <el-icon v-else-if="item.type === 'setting'" color="#67C23A"><Setting /></el-icon>
         <span>{{ item.title }}</span>
         <el-icon class="tab-icon" @click="removeTab($event, item.sessionId || item.id)"><CloseBold /></el-icon>
       </template>
@@ -35,7 +37,11 @@
       <sftp-file-browser :ref="'sftp_' + item.sessionId" v-else-if="item.type === 'sftp'" :session="item"/>
     </el-tab-pane>
 
-    <el-tab-pane v-if="isMobile && tabs.length <= 0" :closable="false" label="Welcome" name="welcome">
+    <el-tab-pane v-if="isMobile && tabs.length <= 0" :closable="false" name="welcome">
+      <template #label>
+        <el-icon color="#409EFF"><HomeFilled /></el-icon>
+        <span>Welcome</span>
+      </template>
       <el-empty image="/logo.png"
                 description=" ">
         <div slot="description">{{ $t('common.hello') }}</div>
@@ -74,6 +80,7 @@ import { onBackButtonPress } from "@tauri-apps/api/app";
 import {useTabsStore} from "@/store.js";
 import SettingForm from "@/subs/SettingForm.vue";
 import {isMobile} from "@/commons.js";
+import {HomeFilled, Setting, Loading, Link, CircleCloseFilled, CloseBold} from "@element-plus/icons-vue";
 
 export default {
   name: "TerminalTabs",
@@ -211,9 +218,46 @@ border-bottom-color: var(--border-color) !important;
   height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 30px);
   background: var(--bg-color-body, #222);
   color: var(--text-color-body, #ffffff);
+  
   :deep(.el-tabs__item) {
     color: var(--text-color-body, #ffffff) !important;
   }
+  
+  :deep(.el-tabs--card) {
+    border-color: var(--border-color, #e0e0e0);
+  }
+  
+  :deep(.el-tabs--card > .el-tabs__header) {
+    border-bottom-color: var(--border-color, #e0e0e0);
+    
+    .el-tabs__nav {
+      border-color: var(--border-color, #e0e0e0);
+    }
+    
+    .el-tabs__item {
+      background-color: var(--bg-color-body, #ffffff);
+      color: var(--text-color-body, #333333);
+      border-color: var(--border-color, #e0e0e0);
+      
+      &:hover {
+        color: var(--el-color-primary);
+        border-color: var(--el-color-primary);
+      }
+      
+      &.is-active {
+        background-color: var(--bg-color-body, #ffffff);
+        color: var(--el-color-primary);
+        border-color: var(--border-color, #e0e0e0);
+        border-bottom-color: var(--bg-color-body, #ffffff) !important;
+      }
+    }
+  }
+  
+  :deep(.el-tabs--card > .el-tabs__content) {
+    background-color: var(--bg-color-body, #ffffff);
+    border-color: var(--border-color, #e0e0e0);
+  }
+  
   .tab-icon {
     width: 10px;
     height: 10px;
